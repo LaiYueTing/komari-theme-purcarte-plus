@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import Globe from "globe.gl";
 import type { LogoShapeType } from "@/config/default";
+import { escapeHtml } from "@/utils/contentRender";
 
 interface PointData {
   code: string;
@@ -152,7 +153,7 @@ export default function GlobeRenderer({
           marker.className = "earth-user-marker";
           if (earthGlobeLogoUrl) {
             const isOriginal = earthGlobeLogoShape === "original";
-            marker.innerHTML = `<img src="${earthGlobeLogoUrl}" alt="You"${isOriginal ? ' class="earth-user-marker-original"' : ""}>`;
+            marker.innerHTML = `<img src="${escapeHtml(earthGlobeLogoUrl)}" alt="You"${isOriginal ? ' class="earth-user-marker-original"' : ""}>`;
             if (isOriginal) {
               marker.classList.add("earth-user-marker-shape-original");
             }
@@ -170,7 +171,7 @@ export default function GlobeRenderer({
                   <span>YOU</span>
                 </div>
                 <div class="earth-tooltip-content">
-                  <div class="earth-tooltip-item">${d.servers[0]}</div>
+                  <div class="earth-tooltip-item">${escapeHtml(d.servers[0])}</div>
                 </div>
               `;
               const parentRect = container.getBoundingClientRect();
@@ -247,11 +248,11 @@ export default function GlobeRenderer({
               tooltip.style.display = "block";
               tooltip.innerHTML = `
                 <div class="earth-tooltip-header">
-                  <span>${d.code}</span>
+                  <span>${escapeHtml(d.code)}</span>
                   <span style="color: var(--gray-11); font-weight: normal; font-size: 0.85rem;">(${d.servers.length})</span>
                 </div>
                 <div class="earth-tooltip-content">
-                  ${d.servers.map((s: string) => `<div class="earth-tooltip-item">${s}</div>`).join("")}
+                  ${d.servers.map((s: string) => `<div class="earth-tooltip-item">${escapeHtml(s)}</div>`).join("")}
                 </div>
               `;
               const tooltipRect = tooltip.getBoundingClientRect();

@@ -253,7 +253,7 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
       return 0;
 
     // 根據流量限制類型確定使用的流量值
-    let usedTraffic = 0;
+    let usedTraffic: number;
     switch (node.traffic_limit_type) {
       case "up":
         usedTraffic = stats.net_total_up;

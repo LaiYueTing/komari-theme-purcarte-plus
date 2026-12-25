@@ -16,7 +16,7 @@ export const useRowHeightAlignment = ({
   enabled = true,
 }: RowHeightAlignmentOptions) => {
   const rafRef = useRef<number | undefined>(undefined);
-  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     if (!enabled) return;

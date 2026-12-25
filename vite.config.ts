@@ -27,20 +27,25 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
     build: {
       assetsDir: "assets",
       outDir: "dist",
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           // go embed ignore files start with '_'
           chunkFileNames: "assets/chunk-[name]-[hash].js",
           entryFileNames: "assets/entry-[name]-[hash].js",
-          manualChunks: {
-            "react-vendor": ["react", "react-dom"],
-            "globe-vendor": ["globe.gl"],
+          // globe.gl 只由動態載入的 GlobeRenderer 使用，會自動獨立成 chunk，不需手動分包
+          codeSplitting: {
+            groups: [
+              {
+                name: "react-vendor",
+                test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              },
+            ],
           },
         },
       },
