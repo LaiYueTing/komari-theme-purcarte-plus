@@ -13,6 +13,32 @@ const DEFAULT_MODEL =
   "https://unpkg.com/live2d-widget-model-hijiki@1.0.5/assets/hijiki.model.json";
 
 /**
+ * live2d-widget 載入時會執行 `document.head.innerHTML += "<style>…"`，
+ * 使整個 <head> 被銷毀重建、主題 CSS 重新載入，畫面會短暫失去樣式（按鈕出現黑框）。
+ * 這裡攔截該次寫入，改為只附加新增的內容，完成後即還原為原生行為。
+ */
+const guardHeadRewrite = () => {
+  const head = document.head;
+  if (Object.prototype.hasOwnProperty.call(head, "innerHTML")) return;
+  const native = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  if (!native?.get || !native.set) return;
+
+  Object.defineProperty(head, "innerHTML", {
+    configurable: true,
+    get: () => native.get!.call(head),
+    set: (value: string) => {
+      const current: string = native.get!.call(head);
+      if (String(value).startsWith(current)) {
+        delete (head as { innerHTML?: string }).innerHTML;
+        head.insertAdjacentHTML("beforeend", value.slice(current.length));
+      } else {
+        native.set!.call(head, value);
+      }
+    },
+  });
+};
+
+/**
  * Live2D 看板娘
  *
  * 動態載入 live2d-widget 並以指定模型初始化，僅在桌面端、且於主題設定中啟用時生效。
@@ -29,6 +55,7 @@ export function Live2D() {
     const init = () => {
       if (cancelled || !window.L2Dwidget) return;
       try {
+        guardHeadRewrite();
         window.L2Dwidget.init({
           model: { jsonPath: live2dModelUrl || DEFAULT_MODEL, scale: 1 },
           display: {
