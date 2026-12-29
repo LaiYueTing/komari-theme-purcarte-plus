@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { StatsBar } from "@/components/sections/StatsBar";
+import { SortToggleMenu } from "@/components/sections/StatsBar/SortToggleMenu";
+import type { SortKey } from "@/components/sections/StatsBar/types";
 import { NodeGridContainer } from "@/components/sections/NodeGrid";
 import { NodeCompactContainer } from "@/components/sections/NodeCompact";
 import { NodeTable } from "@/components/sections/NodeTable";
@@ -18,6 +20,11 @@ import {
 import { useIsMobile } from "@/hooks/useMobile";
 import { useLocale } from "@/config/hooks";
 import { cn } from "@/utils";
+import { WorldMap } from "@/components/enhanced/WorldMap";
+import { HomeToolbar } from "@/components/enhanced/overview/HomeToolbar";
+import { Overview } from "@/components/enhanced/overview/Overview";
+import { SectionCollapse } from "@/components/ui/section-collapse";
+import { useSectionOpen } from "@/hooks/useSectionOpen";
 import { ALL_GROUP } from "@/hooks/useNodeCommons";
 
 interface HomePageProps {
@@ -29,6 +36,8 @@ interface HomePageProps {
   stats: any;
   groups: string[];
   handleSort: (key: any) => void;
+  sortKey: SortKey;
+  sortOrder: "asc" | "desc";
   isAdvancedSearchActive?: boolean;
   onClearAdvancedSearch?: () => void;
 }
@@ -42,6 +51,8 @@ const HomePage: React.FC<HomePageProps> = ({
   stats,
   groups,
   handleSort,
+  sortKey,
+  sortOrder,
   isAdvancedSearchActive,
   onClearAdvancedSearch,
 }) => {
@@ -51,6 +62,9 @@ const HomePage: React.FC<HomePageProps> = ({
   const {
     enableGroupedBar,
     enableStatsBar,
+    enableOverview,
+    enableWorldMap,
+    enableSortControl,
     enableSwap,
     enableListItemProgressBar,
     selectTrafficProgressStyle,
@@ -60,6 +74,15 @@ const HomePage: React.FC<HomePageProps> = ({
   const { t } = useLocale();
 
   const isMobile = useIsMobile();
+
+  const [overviewOpen, toggleOverview] = useSectionOpen("overviewCollapsed");
+  const [mapOpen, toggleMap] = useSectionOpen("worldMapCollapsed");
+
+  // 總覽展開時已包含狀態列的所有數據，收起後才換回狀態列
+  const showOverview = enableOverview && overviewOpen;
+  const hasStatsBar = enableStatsBar && (!isShowStatsInHeader || isMobile);
+  const showStatsBar = hasStatsBar && !showOverview;
+  const overviewReplacesStats = hasStatsBar && showOverview;
 
   const hasSearchTerm = searchTerm.trim().length > 0;
 
@@ -95,36 +118,79 @@ const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="fade-in my-4">
-      {enableStatsBar && (!isShowStatsInHeader || isMobile) && (
-        <StatsBar
-          displayOptions={statusCardsVisibility}
-          setDisplayOptions={setStatusCardsVisibility}
-          stats={stats}
-          loading={loading}
-          financeNodes={filteredNodes}
-          isShowStatsInHeader={isShowStatsInHeader}
-          enableGroupedBar={enableGroupedBar}
-          groups={groups}
-          selectedGroup={selectedGroup}
-          onSelectGroup={setSelectedGroup}
-          onSort={handleSort}
-        />
-      )}
+      <div className="home-top">
+        {(enableOverview || enableWorldMap) && (
+          <div className="home-panel">
+            <HomeToolbar
+              overview={
+                enableOverview
+                  ? { open: overviewOpen, onToggle: toggleOverview }
+                  : undefined
+              }
+              map={
+                enableWorldMap ? { open: mapOpen, onToggle: toggleMap } : undefined
+              }
+              showClock={!showStatsBar}>
+              {enableSortControl && overviewReplacesStats && (
+                <SortToggleMenu
+                  onSort={handleSort}
+                  sortKey={sortKey}
+                  sortDirection={sortOrder}
+                />
+              )}
+            </HomeToolbar>
+          </div>
+        )}
 
-      {enableGroupedBar && !mergeGroupsWithStats && (
-        <div className="flex purcarte-blur theme-card-style overflow-auto whitespace-nowrap overflow-x-auto items-center min-w-[300px] text-primary space-x-4 px-4 my-4">
-          <span>{t("group.name")}</span>
-          {groups?.map((group: string) => (
-            <Button
-              key={group}
-              variant={selectedGroup === group ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setSelectedGroup?.(group)}>
-              {group === ALL_GROUP ? t("group.all") : group}
-            </Button>
-          ))}
-        </div>
-      )}
+        {enableOverview && (
+          <SectionCollapse open={overviewOpen}>
+            <Overview nodes={filteredNodes} stats={stats} />
+          </SectionCollapse>
+        )}
+
+        {showStatsBar && (
+          <div className="home-panel">
+            <StatsBar
+              displayOptions={statusCardsVisibility}
+              setDisplayOptions={setStatusCardsVisibility}
+              stats={stats}
+              loading={loading}
+              financeNodes={filteredNodes}
+              isShowStatsInHeader={isShowStatsInHeader}
+              enableGroupedBar={enableGroupedBar}
+              groups={groups}
+              selectedGroup={selectedGroup}
+              onSelectGroup={setSelectedGroup}
+              onSort={handleSort}
+              sortKey={sortKey}
+              sortDirection={sortOrder}
+            />
+          </div>
+        )}
+
+        {enableWorldMap && (
+          <SectionCollapse open={mapOpen}>
+            <WorldMap onHide={toggleMap} />
+          </SectionCollapse>
+        )}
+
+        {enableGroupedBar && (!mergeGroupsWithStats || overviewReplacesStats) && (
+          <div className="home-panel">
+            <div className="flex purcarte-blur theme-card-style overflow-auto whitespace-nowrap overflow-x-auto items-center min-w-[300px] max-md:min-w-0 text-primary space-x-4 max-md:space-x-1 px-4 max-md:px-1 max-md:py-1">
+              <span className="max-md:hidden">{t("group.name")}</span>
+              {groups?.map((group: string) => (
+                <Button
+                  key={group}
+                  variant={selectedGroup === group ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setSelectedGroup?.(group)}>
+                  {group === ALL_GROUP ? t("group.all") : group}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       <div className={cn("space-y-4", viewMode === "table" && "-mx-2 -mb-2")}>
         {filteredNodes.length > 0 ? (

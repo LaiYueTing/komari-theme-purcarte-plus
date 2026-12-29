@@ -1760,6 +1760,63 @@
                 }
             },
             {
+                "key": "enableOverview",
+                "name": {
+                    "zh-CN": "首页显示总览卡片",
+                    "zh-TW": "首頁顯示總覽卡片",
+                    "en": "Show Overview Cards",
+                    "ja": "概要カードを表示",
+                    "id": "Tampilkan Kartu Ringkasan"
+                },
+                "type": "switch",
+                "default": true,
+                "help": {
+                    "zh-CN": "在首页最上方以卡片显示健康度、实时流量、线路与资源用量；收起时改为显示状态栏",
+                    "zh-TW": "在首頁最上方以卡片顯示健康度、即時流量、線路與資源用量；收起時改為顯示狀態列",
+                    "en": "Show health, live traffic, latency and resource usage as cards at the top of the home page. The status bar is shown when collapsed.",
+                    "ja": "ホームの最上部に稼働状況、通信量、回線、リソース使用量をカードで表示します。折りたたむとステータスバーを表示します。",
+                    "id": "Tampilkan kesehatan, lalu lintas, latensi, dan penggunaan sumber daya sebagai kartu di bagian atas beranda. Bilah status ditampilkan saat ditutup."
+                }
+            },
+            {
+                "key": "enableWorldMap",
+                "name": {
+                    "zh-CN": "首页显示实时世界地图",
+                    "zh-TW": "首頁顯示即時世界地圖",
+                    "en": "Show Live World Map",
+                    "ja": "ライブ世界地図を表示",
+                    "id": "Tampilkan Peta Dunia Langsung"
+                },
+                "type": "switch",
+                "default": true,
+                "help": {
+                    "zh-CN": "在首页状态栏下方显示节点所在地、在线状态与实时流量",
+                    "zh-TW": "在首頁狀態列下方顯示節點所在地、連線狀態與即時流量",
+                    "en": "Show node locations, status and live traffic below the status bar on the home page.",
+                    "ja": "ホームのステータスバー下にノードの所在地、状態、リアルタイム通信量を表示します。",
+                    "id": "Tampilkan lokasi, status, dan lalu lintas langsung node di bawah bilah status."
+                }
+            },
+            {
+                "key": "worldMapHub",
+                "name": {
+                    "zh-CN": "世界地图汇集节点",
+                    "zh-TW": "世界地圖匯集節點",
+                    "en": "World Map Hub Node",
+                    "ja": "世界地図のハブノード",
+                    "id": "Node Pusat Peta Dunia"
+                },
+                "type": "string",
+                "default": "",
+                "help": {
+                    "zh-CN": "填写节点名称，其他地点会以连线连到该节点；留空则不显示连线",
+                    "zh-TW": "填寫節點名稱，其他地點會以連線連到該節點；留空則不顯示連線",
+                    "en": "Node name that other locations connect to on the map. Leave empty to hide the lines.",
+                    "ja": "他の拠点から接続線を引く先のノード名。空欄の場合は線を表示しません。",
+                    "id": "Nama node tujuan garis penghubung dari lokasi lain. Kosongkan untuk menyembunyikan garis."
+                }
+            },
+            {
                 "key": "enableCanvasNest",
                 "name": {
                     "zh-CN": "启用连线粒子背景",

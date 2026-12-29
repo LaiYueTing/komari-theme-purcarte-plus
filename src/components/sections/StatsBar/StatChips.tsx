@@ -3,7 +3,7 @@ import { cn } from "@/utils";
 import { useLocale } from "@/config/hooks";
 import { CircleHelp } from "lucide-react";
 
-const StatHelpIcon = ({
+export const StatHelpIcon = ({
   helpText,
 }: {
   helpText: string;

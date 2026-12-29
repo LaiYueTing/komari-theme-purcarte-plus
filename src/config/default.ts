@@ -79,6 +79,9 @@ export interface ConfigOptions {
     enableFinanceWidget: boolean; // 是否啟用資產統計
     enableEarthGlobe: boolean; // 是否啟用地球元件
     enableScrollHelpers: boolean; // 是否啟用捲動輔助按鈕
+    enableOverview: boolean; // 是否在首頁最上方顯示總覽卡片
+    enableWorldMap: boolean; // 是否在首頁顯示即時世界地圖
+    worldMapHub: string; // 世界地圖連線匯集的節點名稱
     enableCustomCursor: boolean; // 是否啟用自訂滑鼠游標
     cursorNormalUrl: string; // 一般狀態滑鼠游標圖片 URL
     cursorPointerUrl: string; // 可點擊狀態滑鼠游標圖片 URL
@@ -201,6 +204,9 @@ export const DEFAULT_CONFIG: ConfigOptions = {
     enableFinanceWidget: true,
     enableEarthGlobe: true,
     enableScrollHelpers: true,
+    enableOverview: true,
+    enableWorldMap: true,
+    worldMapHub: "",
     enableCustomCursor: true,
     cursorNormalUrl: "/assets/normal.png",
     cursorPointerUrl: "/assets/pointer.png",

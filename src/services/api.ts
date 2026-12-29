@@ -1116,6 +1116,37 @@ class ApiService {
     );
   }
 
+  /** 所有節點近期的上傳／下載速率；面板不支援或查詢失敗時回傳空陣列 */
+  async getTrafficHistory(
+    hours: number = 1
+  ): Promise<Array<{ uuid: string; time: number; up: number; down: number }>> {
+    const data = await this.queryMetrics({
+      metric_keys: ["net.out.rate", "net.in.rate"],
+      hours,
+      aggregation: "avg",
+      max_points: hours * 60 * 2,
+      downsample: true,
+    });
+    const rows = new Map<
+      string,
+      { uuid: string; time: number; up: number; down: number }
+    >();
+    for (const series of Array.isArray(data?.series) ? data.series : []) {
+      const uuid = String(series.entity_id || "");
+      const key = series.metric_key === "net.out.rate" ? "up" : "down";
+      for (const point of series.points || []) {
+        const time = new Date(point.time).getTime();
+        const value = this.metricValue(point.value);
+        if (!Number.isFinite(time) || value === null) continue;
+        const id = `${uuid}:${time}`;
+        const row = rows.get(id) || { uuid, time, up: 0, down: 0 };
+        row[key] = value;
+        rows.set(id, row);
+      }
+    }
+    return [...rows.values()];
+  }
+
   // 获取负载历史记录
   async getLoadHistory(
     uuid: string,

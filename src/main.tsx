@@ -79,6 +79,8 @@ const AppRoutes = ({
     selectedGroup,
     setSelectedGroup,
     handleSort,
+    sortKey,
+    sortOrder,
   } = useNodeListCommons(searchTerm, advancedSearchState);
   const { statusCardsVisibility, setStatusCardsVisibility } = useTheme();
   const { enableGroupedBar, selectedHeaderStyle, selectedFooterStyle, enablePingOverview } =
@@ -170,6 +172,8 @@ const AppRoutes = ({
                         stats={stats}
                         groups={groups}
                         handleSort={handleSort}
+                        sortKey={sortKey}
+                        sortOrder={sortOrder}
                         isAdvancedSearchActive={isAdvancedSearchActive}
                         onClearAdvancedSearch={onClearAdvancedSearch}
                       />

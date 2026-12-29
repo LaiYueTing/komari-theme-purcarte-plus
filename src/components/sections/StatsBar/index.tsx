@@ -10,12 +10,7 @@ import { useLocale } from "@/config/hooks";
 import type { StatsBarProps, SortKey } from "./types";
 import { Card } from "@/components/ui/card";
 import { useNodeData } from "@/contexts/NodeDataContext";
-import {
-  CURRENCY_SYMBOLS,
-  useExchangeRates,
-} from "@/components/enhanced/useExchangeRates";
-import { calculateFinanceNodeValues } from "@/components/enhanced/financeUtils";
-import { hasDelimitedTag, normalizeFreeTag } from "@/utils/tagHelper";
+import { useFinanceSummary } from "@/components/enhanced/useFinanceSummary";
 export type { StatsBarProps };
 
 interface StatEntry {
@@ -76,115 +71,16 @@ export const StatsBar = (props: StatsBarProps) => {
     enableGroupedBar,
     enableSortControl,
     enableFinanceWidget,
-    freeTag,
   } = useAppConfig();
   const isMobile = useIsMobile();
   const { t } = useLocale();
   const { nodes } = useNodeData();
   const nodesForFinance = financeNodes ?? nodes;
-  const [financeCurrency, setFinanceCurrency] = useState(
-    () => localStorage.getItem("fin_currency") || "TWD"
-  );
-  const [excludeFree, setExcludeFree] = useState(() => {
-    const stored = localStorage.getItem("fin_exclude_free");
-    return stored === null ? true : stored === "true";
-  });
   const showFinanceStats =
     enableFinanceWidget &&
     (displayOptions.assetValue || displayOptions.monthlyExpense);
-  const { rates } = useExchangeRates(financeCurrency, showFinanceStats);
-  const financeSymbol = CURRENCY_SYMBOLS[financeCurrency] || financeCurrency;
-  const configuredFreeTag = normalizeFreeTag(freeTag);
-
-  useEffect(() => {
-    if (!enableFinanceWidget) return;
-
-    const handleCurrencyChange = (event: Event) => {
-      const next =
-        (event as CustomEvent<string>).detail ||
-        localStorage.getItem("fin_currency") ||
-        "TWD";
-      setFinanceCurrency(next);
-    };
-    const handleExcludeFreeChange = (event: Event) => {
-      const next = (event as CustomEvent<boolean>).detail;
-      setExcludeFree(
-        typeof next === "boolean"
-          ? next
-          : localStorage.getItem("fin_exclude_free") !== "false"
-      );
-    };
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === "fin_currency") {
-        setFinanceCurrency(event.newValue || "TWD");
-      }
-      if (event.key === "fin_exclude_free") {
-        setExcludeFree(event.newValue !== "false");
-      }
-    };
-
-    window.addEventListener("finance-currency-change", handleCurrencyChange);
-    window.addEventListener(
-      "finance-exclude-free-change",
-      handleExcludeFreeChange
-    );
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(
-        "finance-currency-change",
-        handleCurrencyChange
-      );
-      window.removeEventListener(
-        "finance-exclude-free-change",
-        handleExcludeFreeChange
-      );
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [enableFinanceWidget]);
-
-  const financeSummary = useMemo(() => {
-    let totalPrice = 0;
-    let monthlyExpense = 0;
-    let totalRemainingValue = 0;
-    const specialCases: string[] = [];
-    const now = new Date();
-
-    if (!showFinanceStats) {
-      return { totalPrice, monthlyExpense, totalRemainingValue, specialCases };
-    }
-
-    for (const node of nodesForFinance) {
-      const isFreeTag = hasDelimitedTag(node.tags, configuredFreeTag);
-      const values = calculateFinanceNodeValues(node, rates, now);
-
-      if (values.isSpecialFree) {
-        specialCases.push(
-          `${node.name} (${t("enhanced.finance.freeChicken")})`
-        );
-      } else if (values.isLongTerm) {
-        specialCases.push(
-          `${node.name} (${t("enhanced.finance.longTermChicken")})`
-        );
-      } else if (isFreeTag && excludeFree) {
-        specialCases.push(`${node.name} (${configuredFreeTag})`);
-      }
-
-      if (values.isSpecialFree || (excludeFree && isFreeTag)) continue;
-
-      totalPrice += values.priceBase;
-      monthlyExpense += values.monthlyExpense;
-      totalRemainingValue += values.remainingValue;
-    }
-
-    return { totalPrice, monthlyExpense, totalRemainingValue, specialCases };
-  }, [
-    configuredFreeTag,
-    excludeFree,
-    nodesForFinance,
-    rates,
-    showFinanceStats,
-    t,
-  ]);
+  const financeSummary = useFinanceSummary(nodesForFinance, showFinanceStats);
+  const financeSymbol = financeSummary.symbol;
 
   const resolvedStats = useMemo<StatEntry[]>(() => {
     const getLabel = (compactLabel: string, fullLabel: string) =>

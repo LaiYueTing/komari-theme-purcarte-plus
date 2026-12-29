@@ -515,6 +515,21 @@
   - **預設值:** `true`
   - **說明:** 啟用後將在頁面右下角顯示捲動到頂部／底部輔助按鈕
 
+- **首頁顯示總覽卡片** (`enableOverview`)
+  - **型別:** `switch`
+  - **預設值:** `true`
+  - **說明:** 在首頁最上方以卡片顯示健康度、即時流量、線路與資源用量；收起時改為顯示狀態列，開合狀態記在訪客的瀏覽器
+
+- **首頁顯示即時世界地圖** (`enableWorldMap`)
+  - **型別:** `switch`
+  - **預設值:** `true`
+  - **說明:** 顯示節點所在地、連線狀態與即時流量。地點依節點地區判斷，名稱或公開備註含有城市（如東京、大阪、Phoenix）時改標在該城市，城市清單在 `src/utils/nodeLocation.ts`
+
+- **世界地圖匯集節點** (`worldMapHub`)
+  - **型別:** `string`
+  - **預設值:** 空
+  - **說明:** 填寫節點名稱，其他地點會以連線連到該節點；留空則不顯示連線
+
 - **啟用自訂滑鼠游標** (`enableCustomCursor`)
   - **型別:** `switch`
   - **預設值:** `true`
@@ -721,6 +736,8 @@ komari-theme-purcarte-plus/
 │   │   └── enhanced/                        # 增強功能元件集（KomariBeautify）
 │   │       ├── EnhancedFeatures.tsx         # 增強功能總入口（統一管理各增強元件的掛載）
 │   │       ├── WelcomeBubble.tsx             # 歡迎氣泡（展示訪客 IP、地理位置、瀏覽器資訊）
+│   │       ├── overview/                     # 首頁總覽卡片與工具列
+│   │       ├── WorldMap.tsx                  # 即時世界地圖
 │   │       ├── FinanceWidget.tsx             # 資產統計面板（伺服器總價值、月均支出、剩餘價值，入口在標題列）
 │   │       ├── FinancePriceTag.tsx           # 首頁金額標籤資產 Tooltip 與伺服器交易入口
 │   │       ├── ServerTradeModal.tsx          # 伺服器交易計算彈窗
