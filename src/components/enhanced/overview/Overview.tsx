@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import {
   Activity,
   ArrowDown,
@@ -99,16 +99,26 @@ const Ring = ({
   const length = 2 * Math.PI * radius;
   const filled = length * Math.min(1, Math.max(0, ratio));
   return (
-    <span className="overview-ring" style={{ width: size, height: size }}>
+    <span
+      className="overview-ring"
+      style={
+        { width: size, height: size, "--ring": `${stroke}px` } as CSSProperties
+      }>
       <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} />
+        {/* 線條多畫 2px，再由 CSS 遮罩修邊，避免顯示卡繪製時出現鋸齒 */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          strokeWidth={stroke + 2}
+        />
         {filled > 0 && (
           <circle
             className="overview-ring-fill"
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            strokeWidth={stroke}
+            strokeWidth={stroke + 2}
             strokeDasharray={`${filled} ${length}`}
           />
         )}
