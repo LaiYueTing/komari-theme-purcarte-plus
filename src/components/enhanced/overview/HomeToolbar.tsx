@@ -24,13 +24,16 @@ const Greeting = ({ showClock }: { showClock: boolean }) => {
       <b>{t(`enhanced.overview.${period}`)} 👋</b>
       <time dateTime={now.toISOString()}>
         <span className="home-date">
-          {now.toLocaleDateString(i18n.language, {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            weekday: "long",
-          })}
-        </span>
+          {now
+            .toLocaleDateString(i18n.language, {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              weekday: "long",
+            })
+            // 中文與日文的日期和星期之間沒有空格
+            .replace(/日(?=\S)/, "日 ")}
+        </span>{" "}
         {showClock &&
           now.toLocaleTimeString(i18n.language, { hourCycle: "h23" })}
       </time>

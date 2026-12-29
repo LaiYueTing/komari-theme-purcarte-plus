@@ -70,6 +70,39 @@ const ISP_NAMES: Record<number, string> = {
   24158: "台灣大哥大",
 };
 
+// 位置查詢只提供英文地名，台灣縣市改以中文顯示
+const TAIWAN_PLACES: Record<string, string> = {
+  taipei: "台北",
+  "new taipei": "新北",
+  taoyuan: "桃園",
+  taichung: "台中",
+  tainan: "台南",
+  kaohsiung: "高雄",
+  keelung: "基隆",
+  hsinchu: "新竹",
+  miaoli: "苗栗",
+  changhua: "彰化",
+  nantou: "南投",
+  yunlin: "雲林",
+  chiayi: "嘉義",
+  pingtung: "屏東",
+  yilan: "宜蘭",
+  hualien: "花蓮",
+  taitung: "台東",
+  penghu: "澎湖",
+  kinmen: "金門",
+  lienchiang: "連江",
+};
+
+/** 城市不在清單內（例如只查到行政區）時，改用所屬縣市 */
+const taiwanPlace = (...names: string[]) =>
+  names
+    .map(
+      (name) =>
+        TAIWAN_PLACES[name.toLowerCase().replace(/ (city|county|district)$/, "")]
+    )
+    .find(Boolean);
+
 const countryName = (code: string, language: string) => {
   try {
     return code && new Intl.DisplayNames(language, { type: "region" }).of(code);
@@ -121,9 +154,14 @@ export function WelcomeBubble() {
   const message = country
     ? t("enhanced.welcome.messageCountry", { country })
     : t("enhanced.welcome.messageDefault");
-  const place = geo.city || geo.region;
-  const isp =
-    (i18n.language.startsWith("zh") && ISP_NAMES[geo.asn ?? 0]) || geo.isp;
+  const isChinese = i18n.language.startsWith("zh");
+  const place =
+    (isChinese &&
+      geo.countryCode === "TW" &&
+      taiwanPlace(geo.city, geo.region)) ||
+    geo.city ||
+    geo.region;
+  const isp = (isChinese && ISP_NAMES[geo.asn ?? 0]) || geo.isp;
 
   const open = useCallback(() => setVisible(true), []);
   const close = useCallback(() => {
