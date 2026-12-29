@@ -14,7 +14,9 @@ import {
   Activity,
   DollarSign,
   Globe,
+  UserRound,
 } from "lucide-react";
+import { OPEN_WELCOME_EVENT } from "@/components/enhanced/welcomeEvent";
 import { forwardRef, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppConfig } from "@/config";
@@ -267,6 +269,21 @@ const EarthGlobeButton = ({ isMobile }: { isMobile?: boolean }) => {
   );
 };
 
+const VisitorInfoItem = () => {
+  const { t } = useLocale();
+  const { enableWelcomeBubble, welcomeBubbleSiteName } = useAppConfig();
+
+  if (!enableWelcomeBubble) return null;
+
+  return (
+    <DropdownMenuItem
+      onClick={() => window.dispatchEvent(new Event(OPEN_WELCOME_EVENT))}>
+      <UserRound className="size-4 mr-2 text-primary" />
+      <span>{welcomeBubbleSiteName || t("enhanced.welcome.title")}</span>
+    </DropdownMenuItem>
+  );
+};
+
 const PingOverviewButton = ({ isMobile }: { isMobile?: boolean }) => {
   const { t } = useLocale();
   const navigate = useNavigate();
@@ -503,6 +520,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
                     <FinanceWidgetButton isMobile />
                     <EarthGlobeButton isMobile />
                     <PingOverviewButton isMobile />
+                    <VisitorInfoItem />
                     <ThemeSwitcher isMobile />
                     <LanguageSwitcher isMobile />
                     <AdminButton isMobile />

@@ -410,11 +410,12 @@
   "delete": "Delete",
   "enhanced": {
     "welcome": {
+      "title": "Visitor info",
+      "close": "Close",
       "unknownDevice": "Unknown Device",
       "unknownBrowser": "Unknown",
       "browserSuffix": "Browser",
       "messageDefault": "Welcome, friend!",
-      "messageRegion": "Welcome from {{region}}, {{city}}!",
       "messageCountry": "Welcome from {{country}}!"
     },
     "finance": {

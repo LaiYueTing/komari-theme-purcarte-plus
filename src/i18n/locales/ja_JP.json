@@ -410,11 +410,12 @@
   "delete": "削除",
   "enhanced": {
     "welcome": {
+      "title": "訪問者情報",
+      "close": "閉じる",
       "unknownDevice": "不明なデバイス",
       "unknownBrowser": "不明",
       "browserSuffix": "ブラウザ",
       "messageDefault": "ようこそ！",
-      "messageRegion": "{{region}}, {{city}} からようこそ！",
       "messageCountry": "{{country}} からようこそ！"
     },
     "finance": {

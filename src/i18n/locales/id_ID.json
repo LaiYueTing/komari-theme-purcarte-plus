@@ -410,11 +410,12 @@
   "delete": "Hapus",
   "enhanced": {
     "welcome": {
+      "title": "Info pengunjung",
+      "close": "Tutup",
       "unknownDevice": "Perangkat Tidak Dikenal",
       "unknownBrowser": "Tidak Dikenal",
       "browserSuffix": "Browser",
       "messageDefault": "Selamat datang, teman!",
-      "messageRegion": "Selamat datang dari {{region}}, {{city}}!",
       "messageCountry": "Selamat datang dari {{country}}!"
     },
     "finance": {

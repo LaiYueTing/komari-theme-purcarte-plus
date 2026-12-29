@@ -1,0 +1,112 @@
+.welcome-bubble {
+  position: fixed;
+  bottom: calc(15px + var(--footer-height, 0px));
+  left: 15px;
+  z-index: 1050;
+  width: 330px;
+  border: 1px solid var(--gray-a5);
+  border-radius: 16px;
+  background: var(--overlay-bg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  color: var(--primary);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(24px);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+}
+
+.welcome-bubble.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.welcome-bubble header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 12px 14px;
+}
+
+.welcome-bubble header > img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.welcome-bubble header > img[data-shape="original"] {
+  width: auto;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.welcome-bubble header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.welcome-bubble h3 {
+  color: var(--secondary-foreground);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.welcome-bubble header p {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.welcome-bubble header > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--secondary-foreground);
+}
+
+.welcome-bubble ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--gray-a5);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.welcome-bubble li {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+}
+
+.welcome-bubble li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.welcome-bubble li > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--secondary-foreground);
+}
+
+.welcome-bubble li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .welcome-bubble {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    width: auto;
+  }
+}

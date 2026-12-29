@@ -82,9 +82,11 @@
   --setting-width: 24rem;
   --purcarte-blur: 10px;
   --body-background-url: url("");
+  --overlay-bg: rgb(250 251 253 / 0.96);
 }
 
 .dark {
+  --overlay-bg: rgb(28 31 42 / 0.96);
   --background: #0a0a0a;
   --foreground: #fafafa;
   --card: var(--card-dark, #17171780);

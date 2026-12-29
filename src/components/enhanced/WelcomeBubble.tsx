@@ -1,120 +1,114 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useUserGeo } from "./useUserGeo";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  Building2,
+  CalendarDays,
+  Globe,
+  MapPin,
+  Monitor,
+  Network,
+  UserRound,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useAppConfig } from "@/config";
 import { useLocale } from "@/config/hooks";
+import { useIsMobile } from "@/hooks/useMobile";
+import { useUserGeo } from "./useUserGeo";
+import { OPEN_WELCOME_EVENT } from "./welcomeEvent";
+import "./welcomeBubble.css";
 
-function getOperatingSystem(userAgent: string): string {
-  if (/android/i.test(userAgent)) return "Android";
-  if (/iPad|iPhone|iPod/.test(userAgent)) return "iOS";
-  if (/macintosh|mac os x/i.test(userAgent)) return "macOS";
-  if (/windows phone/i.test(userAgent)) return "Windows Phone";
-  if (/windows/i.test(userAgent)) return "Windows";
-  if (/linux/i.test(userAgent)) return "Linux";
-  return "";
-}
+const VISIBLE_TIME = 8000;
+const SEEN_KEY = "welcomeBubbleSeen";
 
-function getBrowserName(userAgent: string): string {
-  if (userAgent.includes("Edg")) return "Edge";
-  if (userAgent.includes("Firefox")) return "Firefox";
-  if (userAgent.includes("Chrome")) return "Chrome";
-  if (userAgent.includes("Safari")) return "Safari";
-  return "";
-}
+const SYSTEMS: [RegExp, string][] = [
+  [/android/i, "Android"],
+  [/iPad|iPhone|iPod/, "iOS"],
+  [/macintosh|mac os x/i, "macOS"],
+  [/windows phone/i, "Windows Phone"],
+  [/windows/i, "Windows"],
+  [/linux/i, "Linux"],
+];
 
-function OsIcon({ os }: { os: string }) {
-  const osLower = os.toLowerCase();
-  if (osLower.includes("windows")) {
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="currentColor">
-        <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
-      </svg>
-    );
-  }
-  if (osLower.includes("mac") || osLower.includes("ios")) {
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="currentColor">
-        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-      </svg>
-    );
-  }
-  if (osLower.includes("android")) {
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="currentColor">
-        <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" />
-      </svg>
-    );
-  }
-  if (osLower.includes("linux")) {
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-        <line x1="8" y1="21" x2="16" y2="21" />
-        <line x1="12" y1="17" x2="12" y2="21" />
-      </svg>
-    );
-  }
+// 順序不可調換：Edge 與 Chrome 的識別字串都包含 Safari
+const BROWSERS: [RegExp, string][] = [
+  [/Edg/, "Edge"],
+  [/Firefox|FxiOS/, "Firefox"],
+  [/Chrome|CriOS/, "Chrome"],
+  [/Safari/, "Safari"],
+];
+
+const detect = (rules: [RegExp, string][]) =>
+  rules.find(([pattern]) => pattern.test(navigator.userAgent))?.[1];
+
+// 品牌圖示
+const SYSTEM_ICONS: Record<string, string> = {
+  Windows:
+    "M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801",
+  Apple:
+    "M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z",
+  Android:
+    "M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z",
+};
+
+const SystemIcon = ({ system = "" }: { system?: string }) => {
+  const path = SYSTEM_ICONS[/OS$/.test(system) ? "Apple" : system.split(" ")[0]];
+  if (!path) return <Monitor aria-hidden="true" />;
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round">
-      <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-      <line x1="8" y1="21" x2="16" y2="21" />
-      <line x1="12" y1="17" x2="12" y2="21" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={path} />
     </svg>
   );
-}
+};
+
+// 登記名稱不易辨識的台灣電信業者
+const ISP_NAMES: Record<number, string> = {
+  3462: "中華電信 HiNet",
+  4780: "遠傳 Seednet",
+  9674: "遠傳電信",
+  9924: "台灣固網",
+  17421: "中華電信行動",
+  24158: "台灣大哥大",
+};
+
+const countryName = (code: string, language: string) => {
+  try {
+    return code && new Intl.DisplayNames(language, { type: "region" }).of(code);
+  } catch {
+    return "";
+  }
+};
+
+/** 點一下可遮住內容，方便截圖分享 */
+const Secret = ({ icon: Icon, value }: { icon: LucideIcon; value: string }) => {
+  const [hidden, setHidden] = useState(false);
+  return (
+    <li className="cursor-pointer" onClick={() => setHidden(!hidden)}>
+      <Icon aria-hidden="true" />
+      <span className={hidden ? "spoiler" : undefined}>{value}</span>
+    </li>
+  );
+};
+
+const Item = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => (
+  <li>
+    {icon}
+    <span>{children}</span>
+  </li>
+);
 
 export function WelcomeBubble() {
   const { geo, loading } = useUserGeo();
-  const { welcomeBubbleSiteName, welcomeBubbleLogoUrl, welcomeBubbleLogoShape, titleText } = useAppConfig();
+  const { welcomeBubbleSiteName, welcomeBubbleLogoUrl, welcomeBubbleLogoShape } =
+    useAppConfig();
   const { t, i18n } = useLocale();
+  const isMobile = useIsMobile();
   const [visible, setVisible] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [ipHidden, setIpHidden] = useState(false);
-  const [ispHidden, setIspHidden] = useState(false);
+  const [closed, setClosed] = useState(false);
 
-  const siteName = welcomeBubbleSiteName || titleText || "Komari";
-  const osName = useMemo(() => {
-    const os = getOperatingSystem(navigator.userAgent);
-    return os || t("enhanced.welcome.unknownDevice");
-  }, [t]);
-  const browserName = useMemo(() => {
-    const browser = getBrowserName(navigator.userAgent);
-    const name = browser || t("enhanced.welcome.unknownBrowser");
-    return name + " " + t("enhanced.welcome.browserSuffix");
-  }, [t]);
-  const dateStr = useMemo(
+  const title = welcomeBubbleSiteName || t("enhanced.welcome.title");
+  const system = detect(SYSTEMS);
+  const browser = detect(BROWSERS) || t("enhanced.welcome.unknownBrowser");
+  const date = useMemo(
     () =>
       new Date().toLocaleDateString(i18n.language, {
         year: "numeric",
@@ -123,166 +117,88 @@ export function WelcomeBubble() {
       }),
     [i18n.language]
   );
+  const country = countryName(geo.countryCode, i18n.language) || geo.country;
+  const message = country
+    ? t("enhanced.welcome.messageCountry", { country })
+    : t("enhanced.welcome.messageDefault");
+  const place = geo.city || geo.region;
+  const isp =
+    (i18n.language.startsWith("zh") && ISP_NAMES[geo.asn ?? 0]) || geo.isp;
 
-  const welcomeMessage = useMemo(() => {
-    if (loading) return t("enhanced.welcome.messageDefault");
-    if (geo.city && geo.region)
-      return t("enhanced.welcome.messageRegion", { region: geo.region, city: geo.city });
-    if (geo.country) return t("enhanced.welcome.messageCountry", { country: geo.country });
-    return t("enhanced.welcome.messageDefault");
-  }, [loading, geo, t]);
+  const open = useCallback(() => setVisible(true), []);
+  const close = useCallback(() => {
+    setVisible(false);
+    setClosed(true);
+    sessionStorage.setItem(SEEN_KEY, "true");
+  }, []);
 
-  // 自動隱藏計時器（僅在初次顯示時啟用，手動開啟後不再自動隱藏）
-  const autoHideRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 取得訪客資訊後自動顯示數秒；手機畫面較小，每次造訪只顯示一次
+  useEffect(() => {
+    if (loading || (isMobile && sessionStorage.getItem(SEEN_KEY))) return;
+    open();
+    const timer = setTimeout(close, VISIBLE_TIME);
+    // 手動開啟後不再自動隱藏
+    const keep = () => clearTimeout(timer);
+    window.addEventListener(OPEN_WELCOME_EVENT, keep);
+    return () => {
+      keep();
+      window.removeEventListener(OPEN_WELCOME_EVENT, keep);
+    };
+  }, [loading, isMobile, open, close]);
 
   useEffect(() => {
-    if (loading) return;
-    const showTimer = setTimeout(() => setVisible(true), 100);
-    autoHideRef.current = setTimeout(() => {
-      setVisible(false);
-      setCollapsed(true);
-    }, 6000);
-    return () => {
-      clearTimeout(showTimer);
-      if (autoHideRef.current) clearTimeout(autoHideRef.current);
-    };
-  }, [loading]);
-
-  const handleClose = useCallback(() => {
-    setVisible(false);
-    setCollapsed(true);
-    if (autoHideRef.current) clearTimeout(autoHideRef.current);
-  }, []);
-
-  const handleOpen = useCallback(() => {
-    setVisible(true);
-    setCollapsed(false);
-    if (autoHideRef.current) clearTimeout(autoHideRef.current);
-  }, []);
+    window.addEventListener(OPEN_WELCOME_EVENT, open);
+    return () => window.removeEventListener(OPEN_WELCOME_EVENT, open);
+  }, [open]);
 
   return (
     <>
-      {/* 收合後左下角的懸浮按鈕，可重新開啟氣泡 */}
-      <button
-        className={`welcome-ball${collapsed && !visible ? " show" : ""}`}
-        onClick={handleOpen}
-        title={siteName}
-        aria-label={siteName}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-      </button>
-      <div
-        id="welcome-bubble-container"
-        className={`welcome-bubble${visible ? " show" : ""}`}>
-      <div className="bubble-header">
-        <h3 className="bubble-title">
-          {welcomeBubbleLogoUrl && <img src={welcomeBubbleLogoUrl} className={welcomeBubbleLogoShape === "original" ? "bubble-logo-image bubble-logo-original" : "bubble-logo-image"} alt="logo" />}
-          {siteName}
-        </h3>
-        <button className="bubble-close" onClick={handleClose}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            fill="currentColor"
-            viewBox="0 0 16 16">
-            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
-          </svg>
+      {/* 電腦版收合後以左下角按鈕重新開啟；手機版由選單開啟 */}
+      {!isMobile && (
+        <button
+          className={`welcome-ball${closed && !visible ? " show" : ""}`}
+          onClick={() => window.dispatchEvent(new Event(OPEN_WELCOME_EVENT))}
+          title={title}
+          aria-label={title}>
+          <UserRound size={24} />
         </button>
-      </div>
-      <div className="bubble-content">
-        <p className="bubble-info">{welcomeMessage}</p>
-        <p className="bubble-info">
-          <OsIcon os={osName} />
-          <span>{osName}</span>
-        </p>
-        <p className="bubble-info">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-            <path d="M2 12h20" />
-          </svg>
-          <span>{browserName}</span>
-        </p>
-        {geo.ip && (
-          <p
-            className="bubble-info"
-            style={{ cursor: "pointer" }}
-            onClick={() => setIpHidden(!ipHidden)}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            <span className={ipHidden ? "spoiler" : ""}>{geo.ip}</span>
-          </p>
-        )}
-        {geo.isp && (
-          <p
-            className="bubble-info"
-            style={{ cursor: "pointer" }}
-            onClick={() => setIspHidden(!ispHidden)}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-            </svg>
-            <span className={ispHidden ? "spoiler" : ""}>{geo.isp}</span>
-          </p>
-        )}
-        <p className="bubble-info">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-          <span>{dateStr}</span>
-        </p>
-      </div>
-      </div>
+      )}
+      <section
+        className={`welcome-bubble${visible ? " show" : ""}`}
+        aria-label={title}
+        inert={!visible}>
+        <header>
+          {welcomeBubbleLogoUrl && (
+            <img
+              src={welcomeBubbleLogoUrl}
+              data-shape={welcomeBubbleLogoShape}
+              alt=""
+            />
+          )}
+          <div>
+            <h3>{title}</h3>
+            <p>{message}</p>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t("enhanced.welcome.close")}>
+            <X size={18} />
+          </button>
+        </header>
+        <ul>
+          <Item icon={<SystemIcon system={system} />}>
+            {system || t("enhanced.welcome.unknownDevice")}
+          </Item>
+          <Item icon={<Globe aria-hidden="true" />}>
+            {browser} {t("enhanced.welcome.browserSuffix")}
+          </Item>
+          {geo.ip && <Secret icon={Network} value={geo.ip} />}
+          {place && <Secret icon={MapPin} value={place} />}
+          <Item icon={<CalendarDays aria-hidden="true" />}>{date}</Item>
+          {isp && <Secret icon={Building2} value={isp} />}
+        </ul>
+      </section>
     </>
   );
 }

@@ -1,6 +1,5 @@
 /* ========== 共享樣式 ========== */
 /* 氣泡/對話框通用容器樣式 */
-.welcome-bubble,
 .custom-alert-modal,
 .announcement-modal,
 .finance-widget,
@@ -175,28 +174,6 @@
 }
 
 /* ========== 歡迎氣泡 ========== */
-.welcome-bubble {
-  position: fixed;
-  left: 5px;
-  bottom: calc(15px + var(--footer-height, 0px));
-  z-index: 1050;
-  max-width: 320px;
-  border-radius: 16px;
-  transform: translate3d(0, 150%, 0);
-  opacity: 0;
-  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    opacity 0.6s;
-  pointer-events: none;
-}
-
-.welcome-bubble.show {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-  pointer-events: auto;
-  will-change: backdrop-filter;
-  backface-visibility: hidden;
-}
-
 /* 歡迎氣泡懸浮按鈕（收合後顯示） */
 .welcome-ball {
   position: fixed;
@@ -1411,11 +1388,6 @@
 
 /* ========== 響應式 ========== */
 @media (max-width: 576px) {
-  .welcome-bubble {
-    max-width: calc(100vw - 30px);
-    left: 15px;
-    bottom: calc(15px + var(--footer-height, 0px));
-  }
   .finance-widget {
     width: calc(100vw - 40px);
     right: 20px;

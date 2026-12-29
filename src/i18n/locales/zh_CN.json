@@ -410,12 +410,13 @@
   "delete": "删除",
   "enhanced": {
     "welcome": {
+      "title": "访客信息",
+      "close": "关闭",
       "unknownDevice": "未知设备",
       "unknownBrowser": "未知",
       "browserSuffix": "浏览器",
       "messageDefault": "欢迎你，朋友！",
-      "messageRegion": "欢迎来自 {{region}}, {{city}} 的朋友！",
-      "messageCountry": "欢迎来自 {{country}} 的朋友！"
+      "messageCountry": "欢迎来自{{country}}的朋友！"
     },
     "finance": {
       "title": "资产统计",
