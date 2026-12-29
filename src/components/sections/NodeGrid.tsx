@@ -108,7 +108,7 @@ export const NodeGrid = ({
               className="w-6 h-6 object-contain flex-shrink-0"
               loading="lazy"
             />
-            <CardTitle className="text-base font-bold truncate md:whitespace-normal md:break-words">{node.name}</CardTitle>
+            <CardTitle className="text-base font-bold pr-1 truncate md:whitespace-normal md:break-words">{node.name}</CardTitle>
           </div>
         </Link>
         <button onClick={onShowDetails} className="flex-shrink-0">
