@@ -29,6 +29,16 @@ export interface RpcClient {
   updated_at: string;
 }
 
+export interface RpcPingStat {
+  name: string;
+  // 最近一次成功的延遲；近一小時全部逾時時為 -1
+  latest: number;
+  avg: number;
+  loss: number;
+  min: number;
+  max: number;
+}
+
 export interface RpcNodeStatus {
   client: string;
   time: string;
@@ -58,6 +68,7 @@ export interface RpcNodeStatus {
   process: number;
   connections: number;
   connections_udp: number;
+  ping?: Record<string, RpcPingStat>;
   online: boolean;
   uptime: number;
 }

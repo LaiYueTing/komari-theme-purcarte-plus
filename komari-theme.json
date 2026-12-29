@@ -1271,6 +1271,44 @@
                 }
             },
             {
+                "key": "enableCardPing",
+                "name": {
+                    "zh-CN": "卡片显示线路延迟",
+                    "zh-TW": "卡片顯示線路延遲",
+                    "en": "Show Latency on Cards",
+                    "ja": "カードに回線遅延を表示",
+                    "id": "Tampilkan Latensi di Kartu"
+                },
+                "type": "switch",
+                "default": true,
+                "help": {
+                    "zh-CN": "在节点卡片底部显示各延迟监测的延迟、丢包率，以及近一小时每个时段的记录",
+                    "zh-TW": "在節點卡片底部顯示各延遲監測的延遲、丟包率，以及近一小時每個時段的紀錄",
+                    "en": "Show latency, packet loss and a timeline of the last hour for each ping task at the bottom of node cards.",
+                    "ja": "ノードカード下部に各監視の遅延、パケットロス率、過去1時間の時間帯別の記録を表示します。",
+                    "id": "Tampilkan latensi, packet loss, dan riwayat satu jam terakhir di bagian bawah kartu node."
+                }
+            },
+            {
+                "key": "cardPingGroups",
+                "name": {
+                    "zh-CN": "卡片线路分组",
+                    "zh-TW": "卡片線路分組",
+                    "en": "Card Latency Groups",
+                    "ja": "カードの回線グループ",
+                    "id": "Grup Latensi di Kartu"
+                },
+                "type": "richtext",
+                "default": "",
+                "help": {
+                    "zh-CN": "每行一组，格式为“标题：监测名称=简称、监测名称=简称”，名称须与延迟监测一致，简称用于缩小时显示，可省略；行首加上 - 则默认缩小成一行。未列出的监测显示在最后",
+                    "zh-TW": "每行一組，格式為「標題：監測名稱=簡稱、監測名稱=簡稱」，名稱須與延遲監測一致，簡稱用於縮小時顯示，可省略；行首加上 - 則預設縮小成一行。未列出的監測顯示在最後",
+                    "en": "One group per line as \"Title: task name=short name, task name=short name\", matching the ping task names. The short name is optional and used when collapsed. Start a line with - to collapse it by default. Unlisted tasks are shown last.",
+                    "ja": "1行に1グループ、「タイトル：監視名=略称、監視名=略称」の形式で入力します（監視名と一致させてください）。略称は縮小時に表示され、省略できます。行頭に - を付けると初期状態で1行に縮小します。未記載の監視は最後に表示されます。",
+                    "id": "Satu grup per baris dengan format \"Judul: nama monitor=singkatan, nama monitor=singkatan\". Singkatan bersifat opsional dan dipakai saat diringkas. Awali baris dengan - agar diringkas secara default. Monitor yang tidak tercantum ditampilkan terakhir."
+                }
+            },
+            {
                 "name": {
                     "zh-CN": "Instance 设置",
                     "zh-TW": "Instance 設定",

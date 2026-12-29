@@ -71,6 +71,8 @@ export interface ConfigOptions {
     tableUptimeDisplay: DisplayMode; // 表格檢視上線時間顯示模式
     compactExpiredAtDisplay: DisplayMode; // 緊湊檢視到期時間顯示模式
     compactUptimeDisplay: DisplayMode; // 緊湊檢視上線時間顯示模式
+    enableCardPing: boolean; // 是否在卡片底部顯示線路延遲與丟包率
+    cardPingGroups: string; // 卡片線路分組（每行「標題：名稱=簡稱、名稱=簡稱」，行首 - 為預設縮小）
     customTexts: string; // 自訂 UI 文字
     // 增強功能開關
     enableWelcomeBubble: boolean; // 是否啟用歡迎氣泡
@@ -190,6 +192,8 @@ export const DEFAULT_CONFIG: ConfigOptions = {
     tableUptimeDisplay: "hideUnset",
     compactExpiredAtDisplay: "hideUnset",
     compactUptimeDisplay: "hideUnset",
+    enableCardPing: true,
+    cardPingGroups: "",
     customTexts: "",
     // 增強功能開關
     enableWelcomeBubble: true,

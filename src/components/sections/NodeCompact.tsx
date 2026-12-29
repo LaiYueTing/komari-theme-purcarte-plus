@@ -19,6 +19,7 @@ import { NodeDisplayContainer } from "./NodeDisplay";
 import { useAppConfig } from "@/config";
 import { useState } from "react";
 import { useRowHeightAlignment } from "@/hooks/useRowHeightAlignment";
+import { NodePing } from "./NodePing";
 import { FinancePriceTag } from "@/components/enhanced/FinancePriceTag";
 
 interface NodeCompactContainerProps {
@@ -66,7 +67,7 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
     expired_at,
   } = useNodeCommons(node);
   const { t } = useLocale();
-  const { compactExpiredAtDisplay, compactUptimeDisplay, enableFinanceWidget } = useAppConfig();
+  const { compactExpiredAtDisplay, compactUptimeDisplay, enableFinanceWidget, enableCardPing } = useAppConfig();
 
   return (
     <Card
@@ -196,6 +197,7 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
             </div>
           );
         })()}
+        {enableCardPing && <NodePing uuid={node.uuid} ping={stats?.ping} isOnline={isOnline} className="pt-1" />}
       </CardContent>
     </Card>
   );

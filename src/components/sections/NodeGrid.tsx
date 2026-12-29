@@ -19,6 +19,7 @@ import { useLocale } from "@/config/hooks";
 import { NodeDisplayContainer } from "./NodeDisplay";
 import { useState } from "react";
 import { useRowHeightAlignment } from "@/hooks/useRowHeightAlignment";
+import { NodePing } from "./NodePing";
 import { FinancePriceTag } from "@/components/enhanced/FinancePriceTag";
 
 interface NodeGridContainerProps {
@@ -85,7 +86,7 @@ export const NodeGrid = ({
     trafficLimitEnabled,
     trafficLimitInfinite,
   } = useNodeCommons(node);
-  const { isShowHWBarInCard, isShowValueUnderProgressBar, gridExpiredAtDisplay, gridUptimeDisplay, enableFinanceWidget } = useAppConfig();
+  const { isShowHWBarInCard, isShowValueUnderProgressBar, gridExpiredAtDisplay, gridUptimeDisplay, enableFinanceWidget, enableCardPing } = useAppConfig();
   const { t } = useLocale();
 
   return (
@@ -376,6 +377,7 @@ export const NodeGrid = ({
             </div>
           );
         })()}
+        {enableCardPing && <NodePing uuid={node.uuid} ping={stats?.ping} isOnline={isOnline} />}
       </CardContent>
     </Card>
   );

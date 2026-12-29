@@ -43,6 +43,17 @@ const METRIC_QUERY_POINT_INTERVAL_SECONDS = 30;
 const RPC_WS_CONNECT_TIMEOUT_MS = 5000;
 const RPC_HTTP_TIMEOUT_MS = 10000;
 
+/** 单条线路在某个时间点的延迟样本 */
+export interface PingSample {
+  uuid: string;
+  taskId: string;
+  time: number;
+  latency: number | null;
+  // 丢包比例（0-1）
+  loss: number;
+  count: number;
+}
+
 class RpcResponseError extends Error {}
 
 export type HistoryQueryRange = {
@@ -1139,6 +1150,45 @@ class ApiService {
         : null;
     }
     return null;
+  }
+
+  /** 全部节点的线路延迟样本；指定 since 时只取该时间之后，否则取最近 span 毫秒 */
+  async getPingSamples(
+    since: number | undefined,
+    span: number
+  ): Promise<PingSample[]> {
+    const data = await this.queryMetrics({
+      metric_keys: ["ping.latency_ms", "ping.loss"],
+      ...(since === undefined
+        ? { hours: span / 3_600_000, max_points: Math.ceil(span / 60_000) }
+        : { start: new Date(since).toISOString(), max_points: 60 }),
+      aggregation: "avg",
+      downsample: true,
+    });
+    const samples = new Map<string, PingSample>();
+    for (const series of Array.isArray(data?.series) ? data.series : []) {
+      const uuid = String(series.entity_id || "");
+      for (const point of series.points || []) {
+        const tags = this.metricTags(point) || this.metricTags(series);
+        const taskId = String(tags?.task_id ?? "");
+        const time = new Date(point.time).getTime();
+        const value = this.metricValue(point.value);
+        if (!taskId || !Number.isFinite(time) || value === null) continue;
+        const key = `${uuid}:${taskId}:${time}`;
+        const sample = samples.get(key) || {
+          uuid,
+          taskId,
+          time,
+          latency: null,
+          loss: 0,
+          count: Number(point.count) || 1,
+        };
+        if (series.metric_key === "ping.loss") sample.loss = value;
+        else sample.latency = value < 0 ? null : value;
+        samples.set(key, sample);
+      }
+    }
+    return [...samples.values()];
   }
 
   // 获取 Ping 历史记录
