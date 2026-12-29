@@ -73,8 +73,7 @@ const Value = ({ text }: { text: string }) => {
   const [value, unit] = text.split(" ");
   return (
     <strong className="overview-value">
-      {value}
-      {unit && <small>{unit}</small>}
+      {value} {unit && <small>{unit}</small>}
     </strong>
   );
 };
@@ -226,8 +225,8 @@ export const Overview = ({ nodes, stats }: OverviewProps) => {
             stroke={10}>
             <span className="overview-ring-text">
               <b>
-                {ready ? stats.onlineCount : "–"}
-                <small>/{stats.totalCount}</small>
+                {ready ? stats.onlineCount : "–"}{" "}
+                <small>/ {stats.totalCount}</small>
               </b>
               {t("enhanced.overview.online")}
             </span>
@@ -416,7 +415,7 @@ export const Overview = ({ nodes, stats }: OverviewProps) => {
             )
           }>
           <strong className="overview-value">
-            <small>{finance.symbol}</small>
+            <small>{finance.symbol}</small>{" "}
             {finance.totalRemainingValue.toLocaleString(undefined, {
               maximumFractionDigits: 0,
             })}

@@ -216,14 +216,9 @@
 }
 
 .overview-value small {
-  margin: 0 4px;
   color: var(--secondary-foreground);
   font-size: 12px;
   font-weight: 500;
-}
-
-.overview-value small:first-child {
-  margin-left: 0;
 }
 
 .overview-main {
