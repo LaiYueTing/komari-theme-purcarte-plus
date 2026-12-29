@@ -606,15 +606,17 @@
   color: var(--secondary-foreground);
 }
 
+@container (max-width: 230px) {
+  .overview-line-list {
+    column-gap: 5px;
+  }
+}
+
 /* 欄位較窄時省略「丟包」字樣，優先保留線路名稱 */
 @container (max-width: 215px) {
   .overview-lines .overview-aside,
   .overview-loss > span {
     display: none;
-  }
-
-  .overview-line-list {
-    column-gap: 5px;
   }
 }
 
@@ -634,7 +636,7 @@
   }
 }
 
-@media (max-width: 1499px) {
+@media (max-width: 1599px) {
   .overview-traffic {
     grid-column: span 3;
   }
@@ -735,5 +737,30 @@
 
   .overview-line-list li {
     font-size: 11px;
+  }
+}
+
+/* 手機：線路品質分到較多寬度，保留完整的線路名稱 */
+@media (min-width: 350px) and (max-width: 640px) {
+  .overview,
+  .overview[data-finance] {
+    --overview-columns: 12;
+  }
+
+  .overview .overview-card:not(.overview-traffic) {
+    grid-column: span 6;
+  }
+
+  .overview .overview-traffic,
+  .overview:not([data-finance]) .overview-traffic {
+    grid-column: span 12;
+  }
+
+  .overview .overview-card.overview-health {
+    grid-column: span 5;
+  }
+
+  .overview .overview-card.overview-lines {
+    grid-column: span 7;
   }
 }
