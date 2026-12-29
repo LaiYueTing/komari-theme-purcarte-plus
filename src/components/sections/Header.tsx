@@ -457,6 +457,10 @@ export const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
   useEffect(() => {
     if (titleText) {
       document.title = titleText;
+      // 加到手機主畫面時的預設名稱
+      document
+        .querySelector('meta[name="apple-mobile-web-app-title"]')
+        ?.setAttribute("content", titleText);
     }
   }, [titleText]);
 

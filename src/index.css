@@ -147,6 +147,16 @@
   }
 }
 
+/* 寫在 base 層：!important 的優先順序與圖層相反，才能蓋過 purcarte-blur */
+@layer base {
+  @media (max-width: 767px) {
+    .purcarte-blur {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+}
+
 /* 應用使用內部 ScrollArea，彈層鎖捲動時無需補償原生頁面捲軸 */
 body[data-scroll-locked] {
   margin-right: 0 !important;
@@ -253,6 +263,12 @@ body[data-scroll-locked] {
   animation: fadeOut 0.5s ease-in forwards;
 }
 
+@keyframes fadeInOnly {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -326,4 +342,87 @@ body[data-scroll-locked] {
 .stat-chip,
 .stat-chip * {
   cursor: inherit;
+}
+
+/* ========== 手機版 ==========
+   直接捲動整個網頁：瀏覽器的網址列會自動收合，點狀態列也能回到頂端 */
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+  }
+
+  #root {
+    overflow-x: clip;
+  }
+
+  body {
+    overscroll-behavior: auto;
+  }
+
+  .main-content-layer {
+    contain: none;
+  }
+
+  /* 網址列收合時背景不縮放 */
+  #background-container {
+    height: 100lvh;
+  }
+
+  /* 彈窗開啟時不捲動背後的頁面 */
+  html:has(
+    .node-detail-overlay,
+    .advanced-search-overlay,
+    .announcement-overlay,
+    .custom-alert-overlay:not([style*="display: none"])
+  ) {
+    overflow: hidden;
+  }
+
+  /* 卡片不套用即時模糊，捲動較順；底色略為加深以維持文字清晰 */
+  .light,
+  .light-theme {
+    --purcarte-card-color: color-mix(in srgb, var(--card-light) 72%, white);
+  }
+
+  .dark,
+  .dark-theme {
+    --purcarte-card-color: color-mix(in srgb, var(--card-dark) 74%, rgb(20 23 34));
+  }
+
+  /* 頁首停留在內容上方，底色加深才不會透出文字 */
+  .main-content-layer header.sticky,
+  .main-content-layer header.fixed {
+    --purcarte-card-color: var(--overlay-bg);
+  }
+
+  /* 小螢幕的浮層會蓋在內容上，改用不透明底色 */
+  [role="menu"],
+  .node-detail-modal,
+  .finance-widget,
+  .advanced-search-modal,
+  .announcement-modal,
+  .custom-alert-modal {
+    --purcarte-card-color: var(--overlay-bg);
+    --card: var(--overlay-bg);
+  }
+
+  .node-detail-modal {
+    width: calc(100% - 24px);
+    padding: 1rem 0.75rem;
+  }
+
+  /* 頁面很長，淡入時不縮放，返回後的位置才不會飄移 */
+  .fade-in {
+    animation-name: fadeInOnly;
+  }
+
+  /* 小於 16px 時 iOS 會自動放大整個畫面 */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }

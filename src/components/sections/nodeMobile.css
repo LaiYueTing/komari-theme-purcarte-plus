@@ -1,0 +1,147 @@
+.node-mobile {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+
+/* 標題列：整列都可點擊 */
+.node-mobile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 -14px -10px;
+  padding: 12px 10px 10px 14px;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.node-mobile-head:active {
+  opacity: 0.65;
+}
+
+.node-mobile-head > img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.node-mobile-head > h3 {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-mobile-head > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--secondary-foreground);
+}
+
+.node-mobile-status {
+  --status: #dc2626;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--secondary-foreground);
+  font-size: 12px;
+}
+
+.node-mobile-status[data-online="true"] {
+  --status: #22b455;
+}
+
+.node-mobile-status::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status);
+  content: "";
+}
+
+.node-mobile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.node-mobile-meters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gray-a4);
+}
+
+.node-mobile-meters > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.node-mobile-meters p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.node-mobile small {
+  color: var(--secondary-foreground);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.node-mobile-meters small {
+  display: block;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.node-mobile b,
+.node-mobile dd,
+.node-mobile small {
+  font-variant-numeric: tabular-nums;
+}
+
+.node-mobile-facts {
+  display: grid;
+  gap: 5px;
+  padding-block: 10px;
+  border-block: 1px solid var(--gray-a4);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.node-mobile-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 10px;
+}
+
+.node-mobile-facts dt {
+  color: var(--secondary-foreground);
+}
+
+.node-mobile-facts dt > small {
+  margin-left: 6px;
+}
+
+.node-mobile-facts dt > span {
+  color: var(--primary);
+}
+
+.node-mobile-facts dd {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  margin-left: auto;
+  white-space: nowrap;
+}

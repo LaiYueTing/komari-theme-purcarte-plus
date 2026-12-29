@@ -685,6 +685,7 @@ komari-theme-purcarte-plus/
 │   │
 │   ├── components/                          # 元件目錄
 │   │   ├── DynamicContent.tsx               # 動態背景內容處理（圖片/影片背景切換與主題適配）
+│   │   ├── PageScroll.tsx                   # 頁面捲動容器（手機捲動整個網頁，桌面為內層捲動，並記住首頁位置）
 │   │   ├── loading.tsx                      # 載入動畫元件
 │   │   ├── Loading.css                      # 載入動畫樣式
 │   │   │
@@ -717,6 +718,7 @@ komari-theme-purcarte-plus/
 │   │   │   ├── NodeCompact.tsx              # 節點緊湊檢視（精簡列表）
 │   │   │   ├── NodeDisplay.tsx              # 節點詳細資訊展示（彈窗/側欄詳情）
 │   │   │   ├── NodeTable.tsx                # 節點表格檢視（可展開行詳情）
+│   │   │   ├── NodeMobile.tsx               # 手機專用節點卡片
 │   │   │   ├── NodePing.tsx                 # 卡片底部線路延遲與丟包紀錄
 │   │   │   └── StatsBar/                    # 統計列元件集
 │   │   │       ├── index.tsx                # 統計列主元件（線上/離線/流量/網速等聚合統計）

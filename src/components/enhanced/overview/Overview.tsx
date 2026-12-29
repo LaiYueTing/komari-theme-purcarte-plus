@@ -28,6 +28,7 @@ import type { NodeData } from "@/types/node";
 import type { RpcNodeStatus } from "@/types/rpc";
 import { cn, formatBytes } from "@/utils";
 import { countryName } from "@/utils/nodeLocation";
+import { parsePingGroups, sortByPingGroups } from "@/utils/pingGroups";
 import { formatLoss, pingLevel } from "@/utils/pingLevel";
 import { TrafficChart } from "./TrafficChart";
 import "./overview.css";
@@ -124,7 +125,7 @@ const percentOf = (used: number, total: number) =>
 /** 首頁最上方的總覽卡片；統計範圍跟隨目前的分組與搜尋結果 */
 export const Overview = ({ nodes, stats }: OverviewProps) => {
   const { t, i18n } = useLocale();
-  const { enableFinanceWidget } = useAppConfig();
+  const { enableFinanceWidget, cardPingGroups } = useAppConfig();
   const { liveData } = useLiveData();
   const finance = useFinanceSummary(nodes, enableFinanceWidget);
 
@@ -179,7 +180,7 @@ export const Overview = ({ nodes, stats }: OverviewProps) => {
     });
     const average = (values: number[]) =>
       values.reduce((total, value) => total + value, 0) / values.length;
-    return [...groups]
+    const averages = [...groups]
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([id, group]) => ({
         id,
@@ -187,7 +188,8 @@ export const Overview = ({ nodes, stats }: OverviewProps) => {
         latency: group.latency.length ? average(group.latency) : -1,
         loss: average(group.loss),
       }));
-  }, [totals]);
+    return sortByPingGroups(averages, parsePingGroups(cardPingGroups));
+  }, [totals, cardPingGroups]);
 
   const peak = points.reduce(
     (max, point) => ({

@@ -1,16 +1,20 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useIsMobile } from "@/hooks/useMobile";
 
 export function ScrollHelpers() {
   const [showTop, setShowTop] = useState(false);
   const [showBottom, setShowBottom] = useState(false);
   const rafRef = useRef<number>(0);
+  const lastTopRef = useRef(0);
+  const isMobile = useIsMobile();
 
   const getScrollContainer = useCallback((): Element | null => {
     return (
-      document.querySelector("[data-radix-scroll-area-viewport]") ||
+      (!isMobile &&
+        document.querySelector("[data-radix-scroll-area-viewport]")) ||
       document.documentElement
     );
-  }, []);
+  }, [isMobile]);
 
   const performScroll = useCallback(
     (pos: "top" | "bottom") => {
@@ -44,7 +48,15 @@ export function ScrollHelpers() {
       const thresholdTop = 15;
       const thresholdBottom = 15;
 
-      setShowTop(scrollTop > thresholdTop);
+      if (isMobile) {
+        // 手機版往回捲、且離開頂端超過一個畫面才顯示，避免擋住內容
+        const moved = scrollTop - lastTopRef.current;
+        if (scrollTop < window.innerHeight || moved > 4) setShowTop(false);
+        else if (moved < -4) setShowTop(true);
+        lastTopRef.current = scrollTop;
+      } else {
+        setShowTop(scrollTop > thresholdTop);
+      }
       setShowBottom(
         !(
           scrollTop + clientHeight >= scrollHeight - thresholdBottom ||
@@ -52,7 +64,7 @@ export function ScrollHelpers() {
         )
       );
     });
-  }, [getScrollContainer]);
+  }, [getScrollContainer, isMobile]);
 
   useEffect(() => {
     const container = getScrollContainer();
@@ -98,7 +110,7 @@ export function ScrollHelpers() {
           <path d="m18 15-6-6-6 6" />
         </svg>
       </div>
-      <div
+      {!isMobile && <div
         id="scroll-to-bottom"
         className={`scroll-helper-btn${showBottom ? " show" : ""}`}
         onClick={() => performScroll("bottom")}>
@@ -114,7 +126,7 @@ export function ScrollHelpers() {
           strokeLinejoin="round">
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </div>
+      </div>}
     </>
   );
 }

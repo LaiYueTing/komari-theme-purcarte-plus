@@ -284,7 +284,7 @@ const InstancePage = () => {
 
   return (
       <div className="text-card-foreground space-y-4 my-4 fade-in @container">
-      <Card className="flex items-center justify-between p-4 mb-4 text-primary">
+      <Card className="flex items-center justify-between p-4 max-md:p-2 mb-4 text-primary">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             className="flex-shrink-0"
@@ -309,12 +309,12 @@ const InstancePage = () => {
         <div
           className={`flex w-full ${
             isMobile
-              ? "flex-col items-center space-y-4"
+              ? "flex-col items-center space-y-2"
               : "items-center justify-center gap-4"
           }`}
         >
-          <Card className="flex-shrink-0 p-2">
-            <div className="flex justify-center space-x-2">
+          <Card className="flex-shrink-0 p-2 max-md:w-full max-md:p-1">
+            <div className="flex justify-center space-x-2 max-md:[&>button]:flex-1">
               <Button
                 variant={chartType === "load" ? "default" : "ghost"}
                 size="sm"
@@ -333,11 +333,11 @@ const InstancePage = () => {
           </Card>
           <Card
             className={`min-w-0 max-w-full justify-center p-2 ${
-              isMobile ? "w-full" : ""
+              isMobile ? "w-full p-1" : ""
             }`}
           >
             {chartType === "load" ? (
-              <div className="flex space-x-2 overflow-x-auto whitespace-nowrap">
+              <div className="flex space-x-2 max-md:space-x-1 max-md:[&>button]:flex-1 overflow-x-auto whitespace-nowrap">
                 {loadTimeRanges.map((range) => (
                   <Button
                     key={range.label}
@@ -363,7 +363,7 @@ const InstancePage = () => {
                 {t("pingOverview.noData")}
               </div>
             ) : (
-              <div className="flex space-x-2 overflow-x-auto whitespace-nowrap">
+              <div className="flex space-x-2 max-md:space-x-1 max-md:[&>button]:flex-1 overflow-x-auto whitespace-nowrap">
                 {pingTimeRanges.map((range) => (
                   <Button
                     key={range.label}

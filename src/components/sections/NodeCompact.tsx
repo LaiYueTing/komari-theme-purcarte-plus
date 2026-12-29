@@ -72,7 +72,7 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
   return (
     <Card
       data-card-type="compact"
-      className={`flex flex-col mx-auto w-full max-w-sm ${
+      className={`flex flex-col mx-auto w-full md:max-w-sm ${
         isConfirmedOffline
           ? "striped-bg-red-translucent-diagonal ring-2 ring-red-500/50"
           : ""

@@ -84,7 +84,7 @@ const Footer = forwardRef<
 >(({ isSettingsOpen }, ref) => {
   const { t } = useLocale();
   const {
-    selectedFooterStyle,
+    selectedFooterStyle: configuredStyle,
     hideFooterOriginal,
     enableServerUptime,
     serverStartTime,
@@ -92,6 +92,7 @@ const Footer = forwardRef<
     footerCustomContent,
   } = useAppConfig();
   const isMobile = useIsMobile();
+  const selectedFooterStyle = isMobile ? "followContent" : configuredStyle;
   const [versionInfo, setVersionInfo] = useState<{
     version: string;
     hash: string;
@@ -184,7 +185,7 @@ const Footer = forwardRef<
         selectedFooterStyle === "levitation"
           ? "fixed"
           : selectedFooterStyle === "followContent"
-            ? "mb-4 w-(--main-width) max-w-screen-2xl mx-auto"
+            ? "mb-4 max-md:mb-[calc(0.75rem+env(safe-area-inset-bottom))] w-(--main-width) max-w-screen-2xl mx-auto"
             : "",
         "bottom-0 left-0 right-0 flex z-10"
       )}
@@ -200,7 +201,7 @@ const Footer = forwardRef<
           <div className="flex min-w-0 max-w-full flex-col items-center justify-center space-y-1 text-center">
             {/* 原始内容 */}
             {!hideFooterOriginal && (
-              <p className="max-w-full text-center text-sm text-secondary-foreground theme-text-shadow break-words whitespace-normal">
+              <p className="max-w-full text-center text-sm max-md:text-xs text-secondary-foreground theme-text-shadow break-words whitespace-normal">
                 {t("footer.poweredBy")}{" "}
                 <a
                   href="https://github.com/komari-monitor/komari"
@@ -233,7 +234,7 @@ const Footer = forwardRef<
             {customLines.map((line, index) => (
               <div
                 key={index}
-                className="max-w-full text-sm text-secondary-foreground theme-text-shadow break-words"
+                className="max-w-full text-sm max-md:text-xs text-secondary-foreground theme-text-shadow break-words"
                 dangerouslySetInnerHTML={{ __html: parseMarkdown(line) }}
               />
             ))}

@@ -260,8 +260,8 @@ const LoadCharts = memo(
           };
 
       return (
-        <Card className={cn} key={config.id} style={{ height: "220px" }}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 h-[80px]">
+        <Card className={cn} key={config.id}>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 h-[80px] max-md:h-[64px]">
             <CardTitle className="text-sm font-medium">
               {config.title}
             </CardTitle>

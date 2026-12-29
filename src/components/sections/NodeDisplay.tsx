@@ -84,7 +84,7 @@ export const NodeDisplayContainer = ({
   return (
     <>
       <div
-        className="node-live-surface grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4"
+        className="node-live-surface grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] max-md:grid-cols-1 gap-4 max-md:gap-3"
         data-view-type={viewType}>
         {nodes.map((node) => children(node, () => setSelectedNode(node)))}
       </div>

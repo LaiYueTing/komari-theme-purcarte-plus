@@ -17,7 +17,9 @@ import { CircleProgress } from "../ui/progress-circle";
 import { useAppConfig } from "@/config";
 import { useLocale } from "@/config/hooks";
 import { NodeDisplayContainer } from "./NodeDisplay";
+import { NodeMobile } from "./NodeMobile";
 import { useState } from "react";
+import { useIsMobile } from "@/hooks/useMobile";
 import { useRowHeightAlignment } from "@/hooks/useRowHeightAlignment";
 import { NodePing } from "./NodePing";
 import { FinancePriceTag } from "@/components/enhanced/FinancePriceTag";
@@ -33,25 +35,30 @@ export const NodeGridContainer = ({
   enableSwap,
   selectTrafficProgressStyle,
 }: NodeGridContainerProps) => {
+  const isMobile = useIsMobile();
   useRowHeightAlignment({
     containerSelector: '[data-view-type="grid"]',
     cardSelector: '[data-card-type="grid"]',
     tagsSelector: '[data-section="tags"]',
     trafficSelector: '[data-section="traffic"]',
-    enabled: true,
+    enabled: !isMobile,
   });
 
   return (
     <NodeDisplayContainer nodes={nodes} viewType="grid">
-      {(node, onShowDetails) => (
-        <NodeGrid
-          key={node.uuid}
-          node={node}
-          enableSwap={enableSwap}
-          selectTrafficProgressStyle={selectTrafficProgressStyle}
-          onShowDetails={onShowDetails}
-        />
-      )}
+      {(node, onShowDetails) =>
+        isMobile ? (
+          <NodeMobile key={node.uuid} node={node} enableSwap={enableSwap} />
+        ) : (
+          <NodeGrid
+            key={node.uuid}
+            node={node}
+            enableSwap={enableSwap}
+            selectTrafficProgressStyle={selectTrafficProgressStyle}
+            onShowDetails={onShowDetails}
+          />
+        )
+      }
     </NodeDisplayContainer>
   );
 };

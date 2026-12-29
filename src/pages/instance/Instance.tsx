@@ -20,6 +20,21 @@ const InfoItem = ({ label, value, className }: InfoItemProps) => (
   </div>
 );
 
+/** 上傳與下載各自不拆行 */
+const Flow = ({ up, down }: { up: string; down: string }) => {
+  const { t } = useLocale();
+  return (
+    <p className="flex flex-wrap gap-x-2 whitespace-nowrap">
+      <span>
+        {t("node.uploadPrefix")} {up}
+      </span>
+      <span>
+        {t("node.downloadPrefix")} {down}
+      </span>
+    </p>
+  );
+};
+
 interface InstanceProps {
   node: NodeData;
 }
@@ -87,15 +102,14 @@ const Instance = memo(({ node }: InstanceProps) => {
         <InfoItem
           label={t("instancePage.realtimeNetwork")}
           value={
-            stats && isOnline
-              ? `${t("node.uploadPrefix")} ${formatBytes(
-                  stats.net_out,
-                  true
-                )} ${t("node.downloadPrefix")} ${formatBytes(
-                  stats.net_in,
-                  true
-                )}`
-              : t("node.notAvailable")
+            stats && isOnline ? (
+              <Flow
+                up={formatBytes(stats.net_out, true)}
+                down={formatBytes(stats.net_in, true)}
+              />
+            ) : (
+              t("node.notAvailable")
+            )
           }
         />
         <InfoItem
@@ -112,15 +126,14 @@ const Instance = memo(({ node }: InstanceProps) => {
                 />
               )}
               <div>
-                <p>
-                  {stats && isOnline
-                    ? `${t("node.uploadPrefix")} ${formatBytes(
-                        stats.net_total_up
-                      )} ${t("node.downloadPrefix")} ${formatBytes(
-                        stats.net_total_down
-                      )}`
-                    : t("node.notAvailable")}
-                </p>
+                {stats && isOnline ? (
+                  <Flow
+                    up={formatBytes(stats.net_total_up)}
+                    down={formatBytes(stats.net_total_down)}
+                  />
+                ) : (
+                  <p>{t("node.notAvailable")}</p>
+                )}
                 <p>
                   {formatTrafficLimit(
                     node.traffic_limit,

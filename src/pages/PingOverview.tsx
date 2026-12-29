@@ -1158,7 +1158,7 @@ const PingOverview = memo(() => {
   return (
     <div className="text-card-foreground space-y-4 my-4 fade-in @container">
       {/* 返回按钮 + 标题 */}
-      <Card className="flex items-center justify-between p-4 text-primary">
+      <Card className="flex items-center justify-between p-4 max-md:p-2 text-primary">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             className="flex-shrink-0"
@@ -1175,9 +1175,9 @@ const PingOverview = memo(() => {
 
       {/* 时间范围选择器 */}
       <div className="flex flex-col items-center w-full space-y-4">
-        <Card className={`justify-center p-2 ${isMobile ? "w-full" : ""}`}>
+        <Card className={`justify-center p-2 ${isMobile ? "w-full p-1" : ""}`}>
           {maxPingRecordPreserveTime > 0 ? (
-            <div className="flex space-x-2 overflow-x-auto whitespace-nowrap">
+            <div className="flex space-x-2 max-md:space-x-1 max-md:[&>button]:flex-1 overflow-x-auto whitespace-nowrap">
               {timeRanges.map((range) => (
                 <Button
                   key={range.label}
@@ -1302,7 +1302,7 @@ const PingOverview = memo(() => {
                 return (
                   <div
                     key={name}
-                    className={`px-3 py-1.5 text-sm cursor-pointer rounded-md transition-all outline-2 outline ${
+                    className={`px-3 py-1.5 text-sm max-md:px-2 max-md:text-xs cursor-pointer rounded-md transition-all outline-2 outline ${
                       isVisible ? "" : "outline-transparent opacity-50"
                     }`}
                     onClick={() => handleToggleMonitorNode(name)}
@@ -1414,7 +1414,7 @@ const PingOverview = memo(() => {
                 return (
                   <div
                     key={server.uuid}
-                    className={`px-3 py-1.5 text-sm cursor-pointer rounded-md transition-all outline-2 outline ${
+                    className={`px-3 py-1.5 text-sm max-md:px-2 max-md:text-xs cursor-pointer rounded-md transition-all outline-2 outline ${
                       isVisible ? "" : "outline-transparent opacity-50"
                     }`}
                     onClick={() => handleToggleServer(server.uuid)}
@@ -1445,13 +1445,13 @@ const PingOverview = memo(() => {
             </Tips>
           </div>
           <CardContent className="p-2">
-            <div className="flex flex-wrap gap-2 items-center justify-center">
+            <div className="flex flex-wrap gap-2 items-center justify-center max-md:grid max-md:grid-cols-2 max-md:max-h-60 max-md:overflow-y-auto max-md:overscroll-contain max-md:p-1 max-md:pr-5">
               {filteredLineStats.map((stat) => {
                 const visible = isLineVisible(stat);
                 return (
                   <div
                     key={stat.key}
-                    className={`h-auto px-3 py-1.5 flex flex-col leading-snug text-center cursor-pointer rounded-md transition-all outline-2 outline ${
+                    className={`h-auto px-3 max-md:px-1 max-md:h-full max-md:items-center py-1.5 flex flex-col leading-snug text-center cursor-pointer rounded-md transition-all outline-2 outline ${
                       visible ? "" : "outline-transparent opacity-50"
                     }`}
                     onClick={() => handleToggleLine(stat.key)}
@@ -1609,9 +1609,11 @@ const PingOverview = memo(() => {
                   }
                   tickFormatter={(time) => {
                     const date = new Date(time);
+                    // 手機版寬度有限，一天以內只顯示時間
+                    const dated = !isMobile || chartHours > 24;
                     return date.toLocaleString([], {
-                      month: "2-digit",
-                      day: "2-digit",
+                      month: dated ? "2-digit" : undefined,
+                      day: dated ? "2-digit" : undefined,
                       hour: "2-digit",
                       minute: "2-digit",
                       hourCycle: "h23",

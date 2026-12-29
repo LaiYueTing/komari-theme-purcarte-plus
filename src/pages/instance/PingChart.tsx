@@ -439,14 +439,14 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
             </Tips>
           </div>
           <CardContent className="p-2">
-            <div className="flex flex-wrap gap-2 items-center justify-center">
+            <div className="flex flex-wrap gap-2 items-center justify-center max-md:grid max-md:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] max-md:pr-5">
               {taskStats.map((task) => {
                 const isVisible = visiblePingTasks.includes(task.id);
 
                 return (
                   <div
                     key={task.id}
-                    className={`h-auto px-3 py-1.5 flex flex-col leading-snug text-center cursor-pointer rounded-md transition-all outline-2 outline ${
+                    className={`h-auto px-3 max-md:px-0 max-md:items-center py-1.5 flex flex-col leading-snug text-center cursor-pointer rounded-md transition-all outline-2 outline ${
                       isVisible ? "" : "outline-transparent"
                     }`}
                     onClick={() => handleTaskVisibilityToggle(task.id)}
@@ -592,9 +592,11 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
                         hourCycle: "h23",
                       });
                     }
+                    // 手機版寬度有限，一天以內只顯示時間
+                    const dated = !isMobile || hours > 24;
                     return date.toLocaleString([], {
-                      month: "2-digit",
-                      day: "2-digit",
+                      month: dated ? "2-digit" : undefined,
+                      day: dated ? "2-digit" : undefined,
                       hour: "2-digit",
                       minute: "2-digit",
                       hourCycle: "h23",
