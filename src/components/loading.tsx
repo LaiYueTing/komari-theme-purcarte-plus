@@ -10,7 +10,7 @@ type LoadingProps = {
 const Loading = ({ text, children, size, className }: LoadingProps) => {
   return (
     <div
-      className={`flex items-center justify-center flex-col w-full min-h-screen ${
+      className={`flex items-center justify-center flex-col w-full min-h-screen cursor-progress ${
         className || ""
       }`}>
       <div className={`showbox scale-${size ? size * 10 : 50}`}>

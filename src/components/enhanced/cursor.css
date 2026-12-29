@@ -1,0 +1,70 @@
+/* 滑鼠游標（Shooting Stars）；數字為點擊位置。圖檔小於 4 KB，建置時會內嵌 */
+:root {
+  --cursor-normal: url("../../assets/cursors/arrow.png") 3 3, auto;
+  --cursor-pointer: url("../../assets/cursors/link.png") 17 2, pointer;
+  --cursor-pointer-alt: url("../../assets/cursors/link-alt.png") 17 2, pointer;
+  --cursor-loading: url("../../assets/cursors/loading.png") 3 3, progress;
+  --cursor-loading-alt: url("../../assets/cursors/loading-alt.png") 3 3, progress;
+  --cursor-text: url("../../assets/cursors/text.png") 15 13, text;
+  --cursor-move: url("../../assets/cursors/move.png") 16 16, move;
+  --cursor-no: url("../../assets/cursors/no.png") 16 15, not-allowed;
+}
+
+/* 可點擊但瀏覽器預設不是手形的元素 */
+@layer base {
+  [role="button"],
+  label[for],
+  select,
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* data-cursor 由 CustomCursor.tsx 標在滑鼠所在的元素上 */
+[data-cursor="normal"] {
+  cursor: var(--cursor-normal) !important;
+}
+
+[data-cursor="pointer"] {
+  cursor: var(--cursor-pointer) !important;
+}
+
+[data-cursor="pointer-alt"] {
+  cursor: var(--cursor-pointer-alt) !important;
+}
+
+[data-cursor="loading"] {
+  cursor: var(--cursor-loading) !important;
+}
+
+[data-cursor="loading-alt"] {
+  cursor: var(--cursor-loading-alt) !important;
+}
+
+[data-cursor="text"] {
+  cursor: var(--cursor-text) !important;
+}
+
+[data-cursor="move"] {
+  cursor: var(--cursor-move) !important;
+}
+
+[data-cursor="no"] {
+  cursor: var(--cursor-no) !important;
+}
+
+/* 靠近視窗邊緣時改以元素顯示游標；需放在上方規則之後 */
+[data-cursor-edge] {
+  cursor: none !important;
+}
+
+.edge-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}

@@ -6,7 +6,8 @@
   width: 330px;
   border: 1px solid var(--gray-a5);
   border-radius: 16px;
-  background: var(--overlay-bg);
+  background: var(--purcarte-card-color);
+  backdrop-filter: blur(12px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
   color: var(--primary);
   opacity: 0;
@@ -108,5 +109,7 @@
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     left: 12px;
     width: auto;
+    background: var(--overlay-bg);
+    backdrop-filter: none;
   }
 }

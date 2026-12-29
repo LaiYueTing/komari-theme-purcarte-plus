@@ -196,8 +196,7 @@ export const DEFAULT_CONFIG: ConfigOptions = {
     compactExpiredAtDisplay: "hideUnset",
     compactUptimeDisplay: "hideUnset",
     enableCardPing: true,
-    cardPingGroups:
-        "台灣三網：中華電信=中華、遠傳電信=遠傳、台灣大哥大=台灣大\n-國際線路：Cloudflare=CF、Google、TWNIC Quad101=Quad101\n-中國三網：中國電信=電信、中國聯通=聯通、中國移動=移動",
+    cardPingGroups: "",
     customTexts: "",
     // 增強功能開關
     enableWelcomeBubble: true,

@@ -1299,7 +1299,7 @@
                     "id": "Grup Latensi di Kartu"
                 },
                 "type": "richtext",
-                "default": "台灣三網：中華電信=中華、遠傳電信=遠傳、台灣大哥大=台灣大\n-國際線路：Cloudflare=CF、Google、TWNIC Quad101=Quad101\n-中國三網：中國電信=電信、中國聯通=聯通、中國移動=移動",
+                "default": "",
                 "help": {
                     "zh-CN": "每行一组，格式为“标题：监测名称=简称、监测名称=简称”，名称须与延迟监测一致，简称用于缩小时显示，可省略；行首加上 - 则默认缩小成一行。未列出的监测显示在最后",
                     "zh-TW": "每行一組，格式為「標題：監測名稱=簡稱、監測名稱=簡稱」，名稱須與延遲監測一致，簡稱用於縮小時顯示，可省略；行首加上 - 則預設縮小成一行。未列出的監測顯示在最後",
@@ -1942,11 +1942,11 @@
                 "type": "switch",
                 "default": true,
                 "help": {
-                    "zh-CN": "启用后将使用自定义图片作为鼠标光标，可点击元素显示指针光标，文本输入框保留系统文字光标。建议使用 32×32 以内的 PNG/CUR 图片，过大将无法显示",
-                    "zh-TW": "啟用後將使用自訂圖片作為滑鼠游標，可點擊元素顯示指標游標，文字輸入框保留系統文字游標。建議使用 32×32 以內的 PNG/CUR 圖片，過大將無法顯示",
-                    "en": "Use custom images as the mouse cursor. Clickable elements show a pointer cursor while text inputs keep the system text caret. Use PNG/CUR images within 32×32; larger images will not display.",
-                    "ja": "カスタム画像をマウスカーソルとして使用します。クリック可能な要素はポインターカーソルを表示し、テキスト入力欄はシステムのテキストカーソルを維持します。32×32以内のPNG/CUR画像を推奨。大きすぎると表示されません。",
-                    "id": "Gunakan gambar kustom sebagai kursor mouse. Elemen yang dapat diklik menampilkan kursor pointer sementara input teks mempertahankan kursor teks sistem. Gunakan gambar PNG/CUR dalam 32×32; gambar lebih besar tidak akan tampil."
+                    "zh-CN": "启用后将使用自定义图片作为鼠标光标，依组件自动切换箭头、手形、文字、加载中等图样。下方图片保持默认时使用内置图样，也可换成 32×32 以内的 PNG/CUR 图片，过大将无法显示",
+                    "zh-TW": "啟用後將使用自訂圖片作為滑鼠游標，依元件自動切換箭頭、手形、文字、載入中等圖樣。下方圖片維持預設時使用內建圖樣，也可換成 32×32 以內的 PNG/CUR 圖片，過大將無法顯示",
+                    "en": "Use custom images as the mouse cursor. Arrow, hand, text, loading and other shapes switch automatically by element. Keep the default images below to use the built-in set, or use your own PNG/CUR images within 32×32; larger images will not display.",
+                    "ja": "カスタム画像をマウスカーソルとして使用します。要素に応じて矢印・手・テキスト・読み込み中などに自動で切り替わります。下の画像が既定のままなら内蔵セットを使用し、32×32以内のPNG/CUR画像に変更することもできます。大きすぎると表示されません。",
+                    "id": "Gunakan gambar kustom sebagai kursor mouse. Bentuk panah, tangan, teks, memuat, dan lainnya berganti otomatis sesuai elemen. Biarkan gambar bawaan di bawah untuk memakai set bawaan, atau gunakan gambar PNG/CUR sendiri dalam 32×32; gambar lebih besar tidak akan tampil."
                 }
             },
             {

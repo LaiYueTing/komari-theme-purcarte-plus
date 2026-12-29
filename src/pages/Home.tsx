@@ -76,7 +76,8 @@ const HomePage: React.FC<HomePageProps> = ({
   const isMobile = useIsMobile();
 
   const [overviewOpen, toggleOverview] = useSectionOpen("overviewCollapsed");
-  const [mapOpen, toggleMap] = useSectionOpen("worldMapCollapsed");
+  // 地圖較高，預設收合，避免節點被擠出第一個畫面
+  const [mapOpen, toggleMap] = useSectionOpen("worldMapCollapsed", false);
 
   // 總覽展開時已包含狀態列的所有數據，收起後才換回狀態列
   const showOverview = enableOverview && overviewOpen;

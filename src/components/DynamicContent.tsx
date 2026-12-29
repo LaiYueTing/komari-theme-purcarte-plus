@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useEffect, useRef } from "react";
 import { useAppConfig } from "@/config/hooks";
+import { CustomCursor } from "@/components/enhanced/CustomCursor";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -89,9 +90,6 @@ export function DynamicContent({ children }: { children: ReactNode }) {
   const bgAlignment = config.backgroundAlignment;
   const globalFontFamily = config.globalFontFamily;
   const customFontFaceCss = config.customFontFaceCss;
-  const enableCustomCursor = config.enableCustomCursor;
-  const cursorNormalUrl = config.cursorNormalUrl;
-  const cursorPointerUrl = config.cursorPointerUrl;
 
   const imageUrl = useMemo(() => {
     if (backgroundMode !== "image") return "";
@@ -147,30 +145,6 @@ export function DynamicContent({ children }: { children: ReactNode }) {
     return parts.join("\n");
   }, [globalFontFamily, customFontFaceCss]);
 
-  // 自訂滑鼠游標：一般狀態套用至 body，可點擊元素套用 pointer 游標
-  // 文字輸入區維持系統 text 游標，避免影響輸入體驗
-  const cursorStyles = useMemo(() => {
-    if (!enableCustomCursor) return "";
-    const normal = (cursorNormalUrl || "").trim();
-    const pointer = (cursorPointerUrl || "").trim();
-    if (!normal && !pointer) return "";
-
-    const parts: string[] = [];
-    if (normal) {
-      parts.push(`body { cursor: url("${normal}"), auto !important; }`);
-    }
-    if (pointer) {
-      parts.push(
-        `a,\nbutton,\n[role="button"],\ninput[type="submit"],\ninput[type="button"],\nlabel[for],\nselect,\nsummary,\n.cursor-pointer,\n.finance-ball,\n.scroll-helper-btn {\n  cursor: url("${pointer}"), pointer !important;\n}`
-      );
-    }
-    // 文字輸入區域保留系統文字游標
-    parts.push(
-      `input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),\ntextarea,\n[contenteditable="true"] {\n  cursor: text !important;\n}`
-    );
-    return parts.join("\n");
-  }, [enableCustomCursor, cursorNormalUrl, cursorPointerUrl]);
-
   useEffect(() => {
     const imageBackground = document.getElementById("image-background");
     const videoBackground = document.getElementById(
@@ -217,7 +191,7 @@ export function DynamicContent({ children }: { children: ReactNode }) {
   return (
     <>
       {fontStyles && <style>{fontStyles}</style>}
-      {cursorStyles && <style>{cursorStyles}</style>}
+      <CustomCursor />
       <style>{dynamicStyles}</style>
       <div className="fade-in">{children}</div>
     </>

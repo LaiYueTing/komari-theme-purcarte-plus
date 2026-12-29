@@ -523,7 +523,7 @@
 - **首頁顯示即時世界地圖** (`enableWorldMap`)
   - **型別:** `switch`
   - **預設值:** `true`
-  - **說明:** 顯示節點所在地、連線狀態與即時流量。地點依節點地區判斷，名稱或公開備註含有城市（如東京、大阪、Phoenix）時改標在該城市，城市清單在 `src/utils/nodeLocation.ts`
+  - **說明:** 顯示節點所在地、連線狀態與即時流量，預設收合，可從首頁頂端展開。地點依節點地區判斷，名稱或公開備註含有城市（如東京、大阪、Phoenix）時改標在該城市，城市清單在 `src/utils/nodeLocation.ts`
 
 - **世界地圖匯集節點** (`worldMapHub`)
   - **型別:** `string`
@@ -533,7 +533,7 @@
 - **啟用自訂滑鼠游標** (`enableCustomCursor`)
   - **型別:** `switch`
   - **預設值:** `true`
-  - **說明:** 啟用後將使用自訂圖片作為滑鼠游標，可點擊元素顯示指標游標，文字輸入框保留系統文字游標。建議使用 32×32 以內的 PNG/CUR 圖片，過大將無法顯示
+  - **說明:** 啟用後將使用自訂圖片作為滑鼠游標，依元件自動切換箭頭、手形、文字、載入中等圖樣。下方圖片維持預設時使用內建圖樣，也可換成 32×32 以內的 PNG/CUR 圖片，過大將無法顯示
 
 - **一般游標圖片** (`cursorNormalUrl`)
   - **型別:** `string`
@@ -752,6 +752,9 @@ komari-theme-purcarte-plus/
 │   │       ├── Protection.tsx               # 訪客反除錯保護（禁止右鍵、開發者工具等）
 │   │       ├── CanvasNest.tsx               # 連線粒子背景特效
 │   │       ├── Sakura.tsx                   # 櫻花飄落特效
+│   │       ├── sakura.css                   # 櫻花飄落動畫樣式
+│   │       ├── CustomCursor.tsx             # 自訂滑鼠游標（依元件自動切換圖樣）
+│   │       ├── cursor.css                   # 自訂滑鼠游標樣式
 │   │       ├── Live2D.tsx                    # Live2D 看板娘
 │   │       ├── Matomo.tsx                    # Matomo 網站分析整合
 │   │       ├── emojiMap.ts                  # 國家代碼 → Emoji/座標 映射表
