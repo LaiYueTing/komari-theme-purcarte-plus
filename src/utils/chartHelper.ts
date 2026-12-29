@@ -44,6 +44,7 @@ export const lableFormatter = (value: any, hours: number) => {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
+      hourCycle: "h23",
     });
   }
   return date.toLocaleString([], {
@@ -51,6 +52,7 @@ export const lableFormatter = (value: any, hours: number) => {
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   });
 };
 
@@ -71,6 +73,7 @@ export const loadChartTimeFormatter = (
     return new Date(value).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
+      hourCycle: "h23",
     });
   }
   return "";

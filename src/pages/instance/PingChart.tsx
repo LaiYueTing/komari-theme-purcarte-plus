@@ -589,6 +589,7 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
                         hour: "2-digit",
                         minute: "2-digit",
                         second: "2-digit",
+                        hourCycle: "h23",
                       });
                     }
                     return date.toLocaleString([], {
@@ -596,6 +597,7 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
                       day: "2-digit",
                       hour: "2-digit",
                       minute: "2-digit",
+                      hourCycle: "h23",
                     });
                   }}
                   tick={{ fill: "var(--theme-text-muted-color)" }}
@@ -658,6 +660,7 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
                         hour: "2-digit",
                         minute: "2-digit",
                         second: "2-digit",
+                        hourCycle: "h23",
                       });
                     }
                     return date.toLocaleDateString([], {
@@ -665,6 +668,7 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
                       day: "2-digit",
                       hour: "2-digit",
                       minute: "2-digit",
+                      hourCycle: "h23",
                     });
                   }}
                   onChange={(e: any) => {

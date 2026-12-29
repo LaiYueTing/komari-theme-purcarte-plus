@@ -1614,6 +1614,7 @@ const PingOverview = memo(() => {
                       day: "2-digit",
                       hour: "2-digit",
                       minute: "2-digit",
+                      hourCycle: "h23",
                     });
                   }}
                   tick={{ fill: "var(--theme-text-muted-color)" }}
@@ -1678,6 +1679,7 @@ const PingOverview = memo(() => {
                       day: "2-digit",
                       hour: "2-digit",
                       minute: "2-digit",
+                      hourCycle: "h23",
                     });
                   }}
                   onChange={(e: any) => {

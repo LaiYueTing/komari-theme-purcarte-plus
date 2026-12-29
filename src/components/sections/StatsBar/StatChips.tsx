@@ -111,7 +111,7 @@ export const CurrentTimeChip = memo(
       <StatChip
         key="currentTime"
         label={t("statsBar.currentTime")}
-        lines={[time.toLocaleTimeString().replace(/^(上午|下午)/, "$1 ")]}
+        lines={[time.toLocaleTimeString([], { hourCycle: "h23" })]}
         isInHeader={isInHeader}
         isMobile={isMobile}
       />

@@ -36,7 +36,7 @@ const Instance = memo(({ node }: InstanceProps) => {
 
   const { stats, isOnline, trafficPercentage, trafficLimitEnabled, trafficLimitInfinite } =
     useNodeCommons(nodeWithStats);
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
 
   const swapValue = useMemo(() => {
     if (node.swap_total === 0) return t("node.off");
@@ -156,7 +156,9 @@ const Instance = memo(({ node }: InstanceProps) => {
           label={t("instancePage.lastUpdated")}
           value={
             stats?.time
-              ? new Date(stats.time).toLocaleString()
+              ? new Date(stats.time).toLocaleString(i18n.language, {
+                  hourCycle: "h23",
+                })
               : t("node.notAvailable")
           }
         />
