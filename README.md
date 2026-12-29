@@ -631,6 +631,8 @@ komari-theme-purcarte-plus/
 ├── public/                                  # 靜態資源目錄
 │   └── assets/
 │       ├── default-background-image.png     # 預設桌面端背景圖片
+│       ├── default-background-mobile.webp   # 手機尺寸的背景圖片，可填入行動端背景圖片設定
+│       ├── earth/                           # 手機版 3D 地球貼圖（4K，CC BY 4.0，出處見 CREDITS.txt）
 │       ├── LanternRivers_1080p15fps2Mbps3s.mp4  # 預設影片背景
 │       ├── logo.png                         # 站點 Logo
 │       ├── pwa-icon.png                     # PWA 應用圖示

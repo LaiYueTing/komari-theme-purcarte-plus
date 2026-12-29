@@ -4,7 +4,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAppConfig } from "@/config";
 import { useLocale } from "@/config/hooks";
 import Instance from "@/pages/instance/Instance";
-import PingChart from "@/pages/instance/PingChart";
+import PingChart from "@/pages/instance/LazyPingChart";
 import { X } from "lucide-react";
 
 interface NodeDetailModalProps {

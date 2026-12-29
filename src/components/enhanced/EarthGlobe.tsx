@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useNodeData } from "@/contexts/NodeDataContext";
 import { useUserGeo } from "./useUserGeo";
+import { useIsMobile } from "@/hooks/useMobile";
 import { useAppConfig } from "@/config";
 import { useTheme } from "@/hooks/useTheme";
 import { useLocale } from "@/config/hooks";
@@ -92,6 +93,7 @@ function processData(
 export function EarthGlobe() {
   const { nodes } = useNodeData();
   const { geo } = useUserGeo();
+  const isMobile = useIsMobile();
   const {
     enableSoloPlay,
     earthLightBgImage,
@@ -102,6 +104,18 @@ export function EarthGlobe() {
     earthGlobeLogoShape,
   } = useAppConfig();
   const { appearance } = useTheme();
+  const texture = useCallback(
+    (configured: string, name: "night" | "day") => {
+      const url =
+        configured ||
+        `//upload.wikimedia.org/wikipedia/commons/${name === "night" ? "b/b3" : "0/04"}/Solarsystemscope_texture_8k_earth_${name}map.jpg`;
+      // 手機版將預設的 8K 貼圖換成較小的版本，減少下載量與記憶體
+      return isMobile && url.includes(`texture_8k_earth_${name}map`)
+        ? `/assets/earth/${name}-4k.webp`
+        : url;
+    },
+    [isMobile]
+  );
   const { t } = useLocale();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -137,19 +151,15 @@ export function EarthGlobe() {
     if (isDark) {
       return {
         bg,
-        bgImage: earthDarkBgImage || null,
-        globeImage:
-          earthDarkGlobeImage ||
-          "//upload.wikimedia.org/wikipedia/commons/b/b3/Solarsystemscope_texture_8k_earth_nightmap.jpg",
+        bgImage: (!isMobile && earthDarkBgImage) || null,
+        globeImage: texture(earthDarkGlobeImage, "night"),
         atmosphere: themeColor,
       };
     }
     return {
       bg,
-      bgImage: earthLightBgImage || null,
-      globeImage:
-        earthLightGlobeImage ||
-        "//upload.wikimedia.org/wikipedia/commons/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg",
+      bgImage: (!isMobile && earthLightBgImage) || null,
+      globeImage: texture(earthLightGlobeImage, "day"),
       atmosphere: "#3b82f6",
     };
   }, [
@@ -159,6 +169,8 @@ export function EarthGlobe() {
     earthLightGlobeImage,
     earthDarkGlobeImage,
     themeColor,
+    isMobile,
+    texture,
   ]);
 
   // 處理節點資料

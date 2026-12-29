@@ -1,21 +1,12 @@
-import * as React from "react";
+import { useSyncExternalStore } from "react";
 
-const MOBILE_BREAKPOINT = 768;
+const mobileQuery = window.matchMedia("(max-width: 767px)");
 
-export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(
-    undefined
-  );
+const subscribe = (listener: () => void) => {
+  mobileQuery.addEventListener("change", listener);
+  return () => mobileQuery.removeEventListener("change", listener);
+};
 
-  React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    };
-    mql.addEventListener("change", onChange);
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  return !!isMobile;
-}
+/** 第一次渲染就取得正確結果，避免手機先載入電腦版的背景與版面 */
+export const useIsMobile = () =>
+  useSyncExternalStore(subscribe, () => mobileQuery.matches);

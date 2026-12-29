@@ -14,7 +14,7 @@ import { CircleProgress } from "../ui/progress-circle";
 import { ProgressBar } from "../ui/progress-bar";
 import { useState, useEffect } from "react";
 import Instance from "@/pages/instance/Instance";
-import PingChart from "@/pages/instance/PingChart";
+import PingChart from "@/pages/instance/LazyPingChart";
 import { useAppConfig } from "@/config";
 import { useLocale } from "@/config/hooks";
 import { Card } from "../ui/card";

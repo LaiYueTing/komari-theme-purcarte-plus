@@ -137,9 +137,6 @@ export default function GlobeRenderer({
       .backgroundColor(bgConfig.bg)
       .backgroundImageUrl(bgConfig.bgImage)
       .globeImageUrl(bgConfig.globeImage)
-      .bumpImageUrl(
-        "//upload.wikimedia.org/wikipedia/commons/b/b3/Solarsystemscope_texture_8k_earth_nightmap.jpg"
-      )
       .atmosphereColor(bgConfig.atmosphere)
       .atmosphereAltitude(0.15)
       .htmlElementsData(pointsData)
@@ -339,6 +336,12 @@ export default function GlobeRenderer({
     };
     window.addEventListener("resize", handleResize);
 
+    // 手機版省略地形貼圖，減少下載量與記憶體
+    if (!isMobile) {
+      globe.bumpImageUrl(
+        "//upload.wikimedia.org/wikipedia/commons/b/b3/Solarsystemscope_texture_8k_earth_nightmap.jpg"
+      );
+    }
     globeRef.current = globe;
     lastAppliedThemeRef.current = { ...bgConfig };
     onReady();
