@@ -2597,6 +2597,11 @@ rolldown@~1.6.0:
     "@rolldown/binding-win32-arm64-msvc" "1.6.0"
     "@rolldown/binding-win32-x64-msvc" "1.6.0"
 
+sakura-js@^1.2.0:
+  version "1.2.0"
+  resolved "https://registry.yarnpkg.com/sakura-js/-/sakura-js-1.2.0.tgz#a4e2365b5e62f69f3d56b18a110de322453fb465"
+  integrity sha512-/+7Sz2vzx2zpVESOXtOPaYWByYLa1BfkLgwIUx5uBkdyUinVmVEx0lFceENMDn1ltyjKTHx3Txu5iPIJoA8IXg==
+
 scheduler@^0.28.0:
   version "0.28.0"
   resolved "https://registry.yarnpkg.com/scheduler/-/scheduler-0.28.0.tgz#03d3ca348aeaf8b7502f64468f217b27523f9695"

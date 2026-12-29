@@ -1,0 +1,30 @@
+/* 覆寫 sakura-js 的花瓣動畫 */
+#sakura-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 掉出畫面底部後才移除；原版停在畫面內就移除，看起來像突然消失 */
+@keyframes fall {
+  0% {
+    top: 0;
+    opacity: 0.9;
+  }
+
+  60% {
+    opacity: 0.9;
+  }
+
+  100% {
+    top: calc(100% + 50px);
+    opacity: 0.5;
+  }
+}
+
+/* 依序對應 fall、blow、sway；飄移與搖擺來回播放，避免重播時瞬間跳回起點 */
+.sakura {
+  animation-direction: normal, alternate, alternate !important;
+  animation-timing-function: linear, ease-in-out, ease-in-out !important;
+}
