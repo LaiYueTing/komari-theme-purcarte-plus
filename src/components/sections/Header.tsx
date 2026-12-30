@@ -17,6 +17,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { OPEN_WELCOME_EVENT } from "@/components/enhanced/welcomeEvent";
+import { preloadGlobe } from "@/components/enhanced/globeAssets";
 import { forwardRef, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppConfig } from "@/config";
@@ -245,9 +246,27 @@ const FinanceWidgetButton = ({ isMobile }: { isMobile?: boolean }) => {
 
 const EarthGlobeButton = ({ isMobile }: { isMobile?: boolean }) => {
   const { t } = useLocale();
-  const { enableEarthGlobe } = useAppConfig();
+  const {
+    enableEarthGlobe,
+    earthDarkGlobeImage,
+    earthLightGlobeImage,
+    earthDarkBgImage,
+    earthLightBgImage,
+  } = useAppConfig();
+  const { appearance } = useTheme();
 
   if (!enableEarthGlobe) return null;
+
+  const preload = () => {
+    const dark =
+      appearance === "dark" ||
+      (appearance !== "light" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    preloadGlobe([
+      dark ? earthDarkGlobeImage : earthLightGlobeImage,
+      isMobile ? "" : dark ? earthDarkBgImage : earthLightBgImage,
+    ]);
+  };
 
   const handleClick = () => {
     window.dispatchEvent(new CustomEvent("toggle-earth-globe"));
@@ -255,7 +274,7 @@ const EarthGlobeButton = ({ isMobile }: { isMobile?: boolean }) => {
 
   if (isMobile) {
     return (
-      <DropdownMenuItem onClick={handleClick}>
+      <DropdownMenuItem onClick={handleClick} onPointerDown={preload}>
         <Globe className="size-4 mr-2 text-primary" />
         <span>{t("header.earthGlobe")}</span>
       </DropdownMenuItem>
@@ -263,7 +282,12 @@ const EarthGlobeButton = ({ isMobile }: { isMobile?: boolean }) => {
   }
 
   return (
-    <Button variant="ghost" size="icon" onClick={handleClick}>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={handleClick}
+      onPointerEnter={preload}
+      onFocus={preload}>
       <Globe className="size-5 text-primary" />
     </Button>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from "react";
 import Globe from "globe.gl";
 import type { LogoShapeType } from "@/config/default";
 import { escapeHtml } from "@/utils/contentRender";
+import { NIGHT_TEXTURE } from "./globeAssets";
 
 interface PointData {
   code: string;
@@ -338,16 +339,21 @@ export default function GlobeRenderer({
 
     // 手機版省略地形貼圖，減少下載量與記憶體
     if (!isMobile) {
-      globe.bumpImageUrl(
-        "//upload.wikimedia.org/wikipedia/commons/b/b3/Solarsystemscope_texture_8k_earth_nightmap.jpg"
-      );
+      globe.bumpImageUrl(NIGHT_TEXTURE);
     }
     globeRef.current = globe;
     lastAppliedThemeRef.current = { ...bgConfig };
-    onReady();
+    // 貼圖畫好才顯示；圖片載入失敗時不會收到通知，最多等 8 秒
+    globe.onGlobeReady(onReady);
+    const fallback = setTimeout(onReady, 8000);
 
     return () => {
+      clearTimeout(fallback);
       window.removeEventListener("resize", handleResize);
+      // 不釋放的話，關閉後仍會在背景持續繪製
+      globe._destructor();
+      container.replaceChildren();
+      globeRef.current = null;
     };
     // 只在掛載時初始化一次
     // eslint-disable-next-line react-hooks/exhaustive-deps

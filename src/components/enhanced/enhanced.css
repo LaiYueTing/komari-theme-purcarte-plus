@@ -1177,6 +1177,33 @@
   opacity: 1;
 }
 
+.earth-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--gray-12);
+  font-size: 14px;
+}
+
+.earth-loading i {
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--gray-a5);
+  border-top-color: var(--accent-9);
+  border-radius: 50%;
+  animation: earthSpin 0.9s linear infinite;
+}
+
+@keyframes earthSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 #earth-render-area:active {
   cursor: grabbing;
 }
