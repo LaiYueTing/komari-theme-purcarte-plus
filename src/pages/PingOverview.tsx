@@ -23,7 +23,6 @@ import {
   Tooltip,
   ResponsiveContainer,
   Brush,
-  ReferenceLine,
 } from "recharts";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -42,6 +41,8 @@ import {
 } from "@/utils/RecordHelper";
 import { useAppConfig } from "@/config";
 import { ScrollableTooltip } from "@/components/ui/tooltip";
+import { PingActiveDots, PingLinesLayer } from "@/components/sections/PingLinesLayer";
+import { toPingChartRows, type PingSeries } from "@/utils/pingChart";
 import { useTooltipScrollLock } from "@/hooks/useTooltipScrollLock";
 import Tips from "@/components/ui/tips";
 import { lableFormatter } from "@/utils/chartHelper";
@@ -1134,10 +1135,40 @@ const PingOverview = memo(() => {
     }
   };
 
-  // 仅可见的线条（条件渲染替代 hide 属性，减少 Recharts 内部处理）
-  const visibleLines = useMemo(
-    () => allLines.filter(isLineVisible),
-    [allLines, isLineVisible]
+  // 顯示中的線條，順序與上方的統計卡片一致
+  const series = useMemo<PingSeries[]>(
+    () =>
+      filteredLineStats
+        .filter(isLineVisible)
+        .map(({ key, name, color }) => ({ key, name, color })),
+    [filteredLineStats, isLineVisible]
+  );
+  const chartRows = useMemo(
+    () => toPingChartRows(chartData, series),
+    [chartData, series]
+  );
+  // 縮放條選取的範圍
+  const { startIndex = 0, endIndex = chartRows.length - 1 } = brushIndices;
+  const shownRows = useMemo(
+    () => chartRows.slice(startIndex, endIndex + 1),
+    [chartRows, startIndex, endIndex]
+  );
+
+  const renderTooltip = useCallback(
+    ({ active, label, payload }: any) => (
+      <ScrollableTooltip
+        active={active}
+        label={label}
+        payload={series.map(({ key, name, color }) => ({
+          dataKey: key,
+          name,
+          color,
+          value: payload?.[0]?.payload.row[key],
+        }))}
+        labelFormatter={(value: any) => lableFormatter(value, chartHours)}
+      />
+    ),
+    [series, chartHours]
   );
 
   const allVisible =
@@ -1592,7 +1623,7 @@ const PingOverview = memo(() => {
               width="100%"
               height="100%"
               className="min-h-110">
-              <LineChart data={chartData} margin={chartMargin} onMouseMove={handleChartMouseMove}>
+              <LineChart data={chartRows} margin={chartMargin} onMouseMove={handleChartMouseMove}>
                 <CartesianGrid
                   strokeDasharray="2 4"
                   stroke="var(--theme-line-muted-color)"
@@ -1637,37 +1668,23 @@ const PingOverview = memo(() => {
                   cursor={false}
                   wrapperStyle={{ zIndex: 100, pointerEvents: "none" }}
                   {...tooltipProps}
-                  content={
-                    <ScrollableTooltip
-                      labelFormatter={(value: any) =>
-                        lableFormatter(value, chartHours)
-                      }
-                    />
-                  }
+                  content={renderTooltip}
                 />
-                {connectBreaks &&
-                  breakPoints.map((point, index) => (
-                    <ReferenceLine
-                      key={`break-${index}`}
-                      x={point.x}
-                      stroke={point.color}
-                      strokeWidth={1.5}
-                      strokeOpacity={0.6}
-                    />
-                  ))}
-                {visibleLines.map((line) => (
-                  <Line
-                    key={line.key}
-                    type="monotone"
-                    dataKey={line.key}
-                    name={line.name}
-                    stroke={lineColors.get(line.key) || "#000"}
-                    strokeWidth={2}
-                    dot={false}
-                    connectNulls={connectBreaks}
-                    isAnimationActive={visibleLines.length <= 20}
-                  />
-                ))}
+                {/* 隱形線：提供 Y 軸範圍與提示框的觸發點，實際線條由 PingLinesLayer 繪製 */}
+                <Line
+                  dataKey="max"
+                  stroke="none"
+                  dot={false}
+                  activeDot={false}
+                  isAnimationActive={false}
+                />
+                <PingLinesLayer
+                  rows={shownRows}
+                  series={series}
+                  connectNulls={connectBreaks}
+                  breakPoints={breakPoints}
+                />
+                <PingActiveDots series={series} />
                 <Brush
                   {...brushIndices}
                   dataKey="time"
