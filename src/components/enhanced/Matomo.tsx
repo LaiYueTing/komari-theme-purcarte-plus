@@ -14,7 +14,7 @@ declare global {
  * 依設定動態注入 Matomo 追蹤腳本，並在單頁應用（SPA）路由切換時
  * 手動觸發頁面瀏覽追蹤（trackPageView），確保前端路由變更也能被統計。
  *
- * 需在「PurCart Plus 主題設定 → 增強功能」中填寫 Matomo 伺服器位址與網站 ID
+ * 需在「PurCarte Plus 主題設定 → 增強功能」中填寫 Matomo 伺服器位址與網站 ID
  * 並啟用後才會生效。
  */
 export function Matomo() {

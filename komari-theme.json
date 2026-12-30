@@ -1,5 +1,5 @@
 {
-    "name": "Komari Theme PurCart Plus",
+    "name": "Komari Theme PurCarte Plus",
     "short": "PurCarte-Plus",
     "description": "A frosted glass theme for Komari",
     "version": "tags:VERSION",
@@ -9,11 +9,11 @@
     "configuration": {
         "type": "managed",
         "name": {
-            "zh-CN": "PurCart Plus 主题设置",
-            "zh-TW": "PurCart Plus 主題設定",
-            "en": "PurCart Plus Theme Settings",
-            "ja": "PurCart Plus テーマ設定",
-            "id": "Pengaturan Tema PurCart Plus"
+            "zh-CN": "PurCarte Plus 主题设置",
+            "zh-TW": "PurCarte Plus 主題設定",
+            "en": "PurCarte Plus Theme Settings",
+            "ja": "PurCarte Plus テーマ設定",
+            "id": "Pengaturan Tema PurCarte Plus"
         },
         "data": [
             {
