@@ -1,0 +1,119 @@
+.ping-table {
+  --divider: color-mix(in srgb, var(--theme-line-muted-color) 25%, transparent);
+  overflow-x: auto;
+}
+
+.ping-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ping-table th,
+.ping-table td {
+  padding: 2px 4px;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+}
+
+.ping-table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.ping-table thead tr:last-child > * {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--divider);
+}
+
+/* 標題與格子裡的數字對齊 */
+.ping-table th {
+  padding-left: 25px;
+  font-weight: 600;
+}
+
+.ping-table th:first-child {
+  position: sticky;
+  left: 0;
+  padding-inline: 8px;
+}
+
+.ping-table th > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ping-table button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ping-table button:hover {
+  background: var(--accent-a4);
+}
+
+/* 線條顏色：實心代表顯示在圖表上 */
+.ping-table i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--secondary-foreground);
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+.ping-table [aria-pressed="true"] i {
+  border-color: var(--line);
+  background: var(--line);
+  opacity: 1;
+}
+
+.ping-table b {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.ping-table small {
+  color: var(--secondary-foreground);
+  font-size: 11px;
+}
+
+.ping-table [data-level="none"] b {
+  color: var(--secondary-foreground);
+}
+
+.ping-table [data-level="fair"] b {
+  color: var(--ping-text-fair);
+}
+
+.ping-table [data-level="poor"] b,
+.ping-table [data-level="down"] b {
+  color: var(--ping-text-poor);
+}
+
+.ping-table [data-level="down"] {
+  background: color-mix(in srgb, var(--ping-poor) 18%, transparent);
+}
+
+/* 需要左右滑動時，固定的伺服器名稱要蓋住後面的內容 */
+@media (max-width: 1279px) {
+  .ping-table th:first-child {
+    z-index: 1;
+    background: rgb(from var(--overlay-bg) r g b / 1);
+  }
+}
+
+@media (max-width: 767px) {
+  .ping-table th:first-child {
+    max-width: 38vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

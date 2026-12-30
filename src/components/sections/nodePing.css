@@ -1,16 +1,20 @@
-.node-ping {
+.node-ping,
+.ping-table {
   --ping-good: #16a34a;
   --ping-fair: #e08a00;
   --ping-poor: #dc2626;
   --ping-none: rgba(15, 23, 42, 0.12);
   --ping-text-fair: #b45309;
   --ping-text-poor: #b91c1c;
+}
+
+.node-ping {
   display: grid;
   gap: 8px;
   font-size: 12px;
 }
 
-.dark .node-ping {
+.dark :is(.node-ping, .ping-table) {
   --ping-good: #22b455;
   --ping-fair: #f5a524;
   --ping-poor: #ef4444;

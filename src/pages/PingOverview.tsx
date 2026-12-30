@@ -42,6 +42,8 @@ import {
 import { useAppConfig } from "@/config";
 import { ScrollableTooltip } from "@/components/ui/tooltip";
 import { PingActiveDots, PingLinesLayer } from "@/components/sections/PingLinesLayer";
+import { PingOverviewTable, type PingTableStat } from "@/components/sections/PingOverviewTable";
+import { useStoredState } from "@/hooks/useStoredState";
 import { toPingChartRows, type PingSeries } from "@/utils/pingChart";
 import { useTooltipScrollLock } from "@/hooks/useTooltipScrollLock";
 import Tips from "@/components/ui/tips";
@@ -621,66 +623,36 @@ const PingOverview = memo(() => {
     return servers.map((server) => server.uuid);
   }, [sortedAllServerNodes, selectedGroups]);
 
-  // 可见性状态
-  const [visibleMonitorNodes, setVisibleMonitorNodes] = useState<Set<string>>(
-    new Set()
+  // 顯示哪些監測與伺服器，會記在瀏覽器裡
+  // 監測尚未選過時只顯示第一個，避免所有線條疊在一起
+  const [selectedMonitors, setSelectedMonitors] = useStoredState<string[] | null>(
+    "pingOverview_monitors",
+    null
   );
-  const [visibleServers, setVisibleServers] = useState<Set<string>>(
-    new Set()
+  const [hiddenServers, setHiddenServers] = useStoredState<string[]>(
+    "pingOverview_hiddenServers",
+    []
   );
-  const hasInitializedMonitorSelectionRef = useRef(false);
-  const hasInitializedServerSelectionRef = useRef(false);
-  const knownMonitorNodesRef = useRef<Set<string>>(new Set());
-  const knownServerNodesRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (uniqueMonitorNodes.length === 0) return;
-
-    const knownNames = new Set(uniqueMonitorNodes);
-    const previousKnownNames = knownMonitorNodesRef.current;
-    setVisibleMonitorNodes((prev) => {
-      if (!hasInitializedMonitorSelectionRef.current) {
-        hasInitializedMonitorSelectionRef.current = true;
-        return new Set(uniqueMonitorNodes);
-      }
-
-      const next = new Set([...prev].filter((name) => knownNames.has(name)));
-      uniqueMonitorNodes.forEach((name) => {
-        if (!previousKnownNames.has(name)) {
-          next.add(name);
-        }
-      });
-      return next;
-    });
-    knownMonitorNodesRef.current = knownNames;
-  }, [uniqueMonitorNodes]);
-
-  useEffect(() => {
-    if (sortedAllServerNodes.length === 0) return;
-
-    const knownUuids = new Set(
-      sortedAllServerNodes.map((server) => server.uuid)
+  const visibleMonitorNodes = useMemo(() => {
+    const known = selectedMonitors?.filter((name) =>
+      uniqueMonitorNodes.includes(name)
     );
-    const previousKnownUuids = knownServerNodesRef.current;
-    setVisibleServers((prev) => {
-      if (!hasInitializedServerSelectionRef.current) {
-        hasInitializedServerSelectionRef.current = true;
-        return new Set(knownUuids);
-      }
-
-      const wasAllKnownSelected =
-        previousKnownUuids.size > 0 &&
-        [...previousKnownUuids].every((uuid) => prev.has(uuid));
-      const next = new Set([...prev].filter((uuid) => knownUuids.has(uuid)));
-      knownUuids.forEach((uuid) => {
-        if (!previousKnownUuids.has(uuid) && wasAllKnownSelected) {
-          next.add(uuid);
-        }
-      });
-      return next;
-    });
-    knownServerNodesRef.current = knownUuids;
-  }, [sortedAllServerNodes]);
+    // 選過的監測都已改名或刪除時，回到預設
+    return new Set(
+      known && (known.length > 0 || selectedMonitors?.length === 0)
+        ? known
+        : uniqueMonitorNodes.slice(0, 1)
+    );
+  }, [selectedMonitors, uniqueMonitorNodes]);
+  const visibleServers = useMemo(
+    () =>
+      new Set(
+        sortedAllServerNodes
+          .map(({ uuid }) => uuid)
+          .filter((uuid) => !hiddenServers.includes(uuid))
+      ),
+    [sortedAllServerNodes, hiddenServers]
+  );
 
   const filteredServerUuids = useMemo(
     () => filteredServerNodes.map((server) => server.uuid),
@@ -696,11 +668,15 @@ const PingOverview = memo(() => {
     selectableServerUuids.length > 0 &&
     selectableServerUuids.every((uuid) => visibleServers.has(uuid));
 
-  // 单条线的显隐状态（通过统计卡片点击控制）
-  const [hiddenLines, setHiddenLines] = useState<Set<string>>(new Set());
+  // 單條線的顯示狀態（點表格的格子控制）
+  const [hiddenLineKeys, setHiddenLineKeys] = useStoredState<string[]>(
+    "pingOverview_hiddenLines",
+    []
+  );
+  const hiddenLines = useMemo(() => new Set(hiddenLineKeys), [hiddenLineKeys]);
 
   const isLineVisible = useCallback(
-    (line: CombinedLineInfo) => {
+    (line: Pick<CombinedLineInfo, "key" | "uuid" | "taskName">) => {
       return (
         visibleMonitorNodes.has(line.taskName) &&
         visibleServers.has(line.uuid) &&
@@ -711,16 +687,34 @@ const PingOverview = memo(() => {
     [visibleMonitorNodes, visibleServers, displayedServerUuids, hiddenLines]
   );
 
-  const handleToggleLine = (key: string) => {
-    setHiddenLines((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-      return next;
-    });
+  /** 重新顯示符合條件的線條 */
+  const unhideLines = (match: (line: CombinedLineInfo) => boolean) => {
+    const keys = new Set(allLines.filter(match).map(({ key }) => key));
+    setHiddenLineKeys(hiddenLineKeys.filter((key) => !keys.has(key)));
+  };
+
+  const handleToggleLine = ({ key, uuid, taskName }: PingTableStat) => {
+    if (isLineVisible({ key, uuid, taskName })) {
+      setHiddenLineKeys([...hiddenLineKeys, key]);
+      return;
+    }
+    // 監測或伺服器未選取時一併選取，但只多顯示這一條
+    const monitors = new Set(visibleMonitorNodes).add(taskName);
+    const servers = new Set(visibleServers).add(uuid);
+    const exposed = allLines
+      .filter(
+        (line) =>
+          line.key !== key &&
+          monitors.has(line.taskName) &&
+          servers.has(line.uuid) &&
+          !(visibleMonitorNodes.has(line.taskName) && visibleServers.has(line.uuid))
+      )
+      .map((line) => line.key);
+    setHiddenLineKeys([
+      ...new Set([...hiddenLineKeys, ...exposed]),
+    ].filter((hidden) => hidden !== key));
+    setSelectedMonitors([...monitors]);
+    setHiddenServers(hiddenServers.filter((hidden) => hidden !== uuid));
   };
 
   // 图表状态
@@ -970,47 +964,44 @@ const PingOverview = memo(() => {
 
   // 切换处理函数
   const handleToggleMonitorNode = (name: string) => {
-    setVisibleMonitorNodes((prev) => {
-      const next = new Set(prev);
-      if (next.has(name)) {
-        next.delete(name);
-      } else {
-        next.add(name);
-      }
-      return next;
-    });
+    const next = new Set(visibleMonitorNodes);
+    if (!next.delete(name)) {
+      next.add(name);
+      unhideLines(({ taskName }) => taskName === name);
+    }
+    setSelectedMonitors([...next]);
   };
 
   const handleToggleServer = (uuid: string) => {
-    setVisibleServers((prev) => {
-      const next = new Set(prev);
-      if (next.has(uuid)) {
-        next.delete(uuid);
-      } else {
-        next.add(uuid);
-      }
-      return next;
-    });
+    if (visibleServers.has(uuid)) {
+      setHiddenServers([...hiddenServers, uuid]);
+      return;
+    }
+    setHiddenServers(hiddenServers.filter((hidden) => hidden !== uuid));
+    unhideLines((line) => line.uuid === uuid);
   };
 
   const handleToggleAllMonitorNodes = () => {
     if (visibleMonitorNodes.size === uniqueMonitorNodes.length) {
-      setVisibleMonitorNodes(new Set());
+      setSelectedMonitors([]);
     } else {
-      setVisibleMonitorNodes(new Set(uniqueMonitorNodes));
+      setSelectedMonitors(uniqueMonitorNodes);
+      setHiddenLineKeys([]);
     }
   };
 
+  const showAllServers = () => {
+    const shown = new Set(selectableServerUuids);
+    setHiddenServers(hiddenServers.filter((uuid) => !shown.has(uuid)));
+    setHiddenLineKeys([]);
+  };
+
   const handleToggleAllServers = () => {
-    setVisibleServers((prev) => {
-      const next = new Set(prev);
-      if (allFilteredServersVisible) {
-        selectableServerUuids.forEach((uuid) => next.delete(uuid));
-      } else {
-        selectableServerUuids.forEach((uuid) => next.add(uuid));
-      }
-      return next;
-    });
+    if (allFilteredServersVisible) {
+      setHiddenServers([...new Set([...hiddenServers, ...selectableServerUuids])]);
+    } else {
+      showAllServers();
+    }
   };
 
   // 断点标记
@@ -1078,14 +1069,9 @@ const PingOverview = memo(() => {
     });
   }, [allLines, allPingData, timeRange, lineColors]);
 
-  // 根据选中的服务器节点和监测节点过滤统计信息，并按服务器排序 + 监测节点排序
-  const filteredLineStats = useMemo(() => {
-    const filtered = lineStats.filter(
-      (stat) =>
-        visibleServers.has(stat.uuid) &&
-        displayedServerUuids.has(stat.uuid) &&
-        visibleMonitorNodes.has(stat.taskName)
-    );
+  // 顯示中的線條，依伺服器、監測的順序排列
+  const series = useMemo<PingSeries[]>(() => {
+    const filtered = lineStats.filter(isLineVisible);
 
     // 构建服务器排序索引（复用 filteredServerNodes 的顺序）
     const serverOrderMap = new Map<string, number>();
@@ -1107,42 +1093,9 @@ const PingOverview = memo(() => {
       );
     });
 
-    return filtered;
-  }, [lineStats, visibleServers, displayedServerUuids, visibleMonitorNodes, filteredServerNodes, uniqueMonitorNodes]);
+    return filtered.map(({ key, name, color }) => ({ key, name, color }));
+  }, [lineStats, isLineVisible, filteredServerNodes, uniqueMonitorNodes]);
 
-  // 切换全部线条显隐
-  const handleToggleAllLines = () => {
-    const allMonitorSelected =
-      visibleMonitorNodes.size === uniqueMonitorNodes.length;
-    const allServersSelected = allFilteredServersVisible;
-    const noneHidden = hiddenLines.size === 0;
-
-    if (allMonitorSelected && allServersSelected && noneHidden) {
-      setVisibleMonitorNodes(new Set());
-      setVisibleServers((prev) => {
-        const next = new Set(prev);
-        filteredServerUuids.forEach((uuid) => next.delete(uuid));
-        return next;
-      });
-    } else {
-      setVisibleMonitorNodes(new Set(uniqueMonitorNodes));
-      setVisibleServers((prev) => {
-        const next = new Set(prev);
-        filteredServerUuids.forEach((uuid) => next.add(uuid));
-        return next;
-      });
-      setHiddenLines(new Set());
-    }
-  };
-
-  // 顯示中的線條，順序與上方的統計卡片一致
-  const series = useMemo<PingSeries[]>(
-    () =>
-      filteredLineStats
-        .filter(isLineVisible)
-        .map(({ key, name, color }) => ({ key, name, color })),
-    [filteredLineStats, isLineVisible]
-  );
   const chartRows = useMemo(
     () => toPingChartRows(chartData, series),
     [chartData, series]
@@ -1175,6 +1128,16 @@ const PingOverview = memo(() => {
     visibleMonitorNodes.size === uniqueMonitorNodes.length &&
     allFilteredServersVisible &&
     hiddenLines.size === 0;
+
+  // 切換全部線條
+  const handleToggleAllLines = () => {
+    if (allVisible) {
+      setSelectedMonitors([]);
+    } else {
+      setSelectedMonitors(uniqueMonitorNodes);
+      showAllServers();
+    }
+  };
 
   const isLoading = nodesLoading || dataLoading;
 
@@ -1344,164 +1307,6 @@ const PingOverview = memo(() => {
                         : undefined,
                     }}>
                     {name}
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* 服务器节点筛选 */}
-      {uniqueServerNodes.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm">
-                  {t("pingOverview.serverNodes")}
-                </span>
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 shrink-0 rounded-full cursor-pointer">
-                      <ArrowDownUp className="h-3 w-3" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    {(
-                      [
-                        { key: "weight" as ServerSortKey, dir: "asc" as SortDirection, label: t("pingOverview.sortByWeightAsc") },
-                        { key: "weight" as ServerSortKey, dir: "desc" as SortDirection, label: t("pingOverview.sortByWeightDesc") },
-                        { key: "name" as ServerSortKey, dir: "asc" as SortDirection, label: t("pingOverview.sortByNameAsc") },
-                        { key: "name" as ServerSortKey, dir: "desc" as SortDirection, label: t("pingOverview.sortByNameDesc") },
-                      ] as const
-                    ).map((opt) => (
-                      <DropdownMenuItem
-                        key={`${opt.key}-${opt.dir}`}
-                        className="flex items-center justify-between cursor-pointer"
-                        onSelect={() => handleServerSort(opt.key, opt.dir)}>
-                        <span
-                          className={cn(
-                            serverSort.key === opt.key &&
-                              serverSort.dir === opt.dir &&
-                              "text-primary font-semibold"
-                          )}>
-                          {opt.label}
-                        </span>
-                        {serverSort.key === opt.key &&
-                          serverSort.dir === opt.dir &&
-                          (opt.dir === "asc" ? (
-                            <ArrowUp className="h-4 w-4 ml-2" />
-                          ) : (
-                            <ArrowDown className="h-4 w-4 ml-2" />
-                          ))}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleToggleAllServers}>
-                {allFilteredServersVisible
-                  ? t("pingOverview.deselectAll")
-                  : t("pingOverview.selectAll")}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0 space-y-3">
-            {/* 分组筛选按钮 */}
-            {allGroups.length > 1 && (
-              <div className="flex flex-wrap gap-2">
-                {allGroups.map((group) => {
-                  const isSelected = selectedGroups.has(group);
-                  return (
-                    <Button
-                      key={group}
-                      variant={isSelected ? "secondary" : "ghost"}
-                      size="sm"
-                      onClick={() => handleToggleGroup(group)}>
-                      {group === ALL_GROUP ? t("group.all") : group}
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
-            {/* 服务器节点列表 */}
-            <div className="flex flex-wrap gap-2">
-              {filteredServerNodes.map((server) => {
-                const isVisible = visibleServers.has(server.uuid);
-                // 取一条代表性线条用于颜色
-                const repLine = allLines.find(
-                  (l) => l.uuid === server.uuid
-                );
-                const color = repLine
-                  ? lineColors.get(repLine.key)
-                  : undefined;
-                return (
-                  <div
-                    key={server.uuid}
-                    className={`px-3 py-1.5 text-sm max-md:px-2 max-md:text-xs cursor-pointer rounded-md transition-all outline-2 outline ${
-                      isVisible ? "" : "outline-transparent opacity-50"
-                    }`}
-                    onClick={() => handleToggleServer(server.uuid)}
-                    style={{
-                      outlineColor: isVisible ? color : undefined,
-                      boxShadow: isVisible
-                        ? `0 0 6px ${color}`
-                        : undefined,
-                    }}>
-                    {server.name}
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* 线条统计信息摘要 */}
-      {filteredLineStats.length > 0 && (
-        <Card className="relative">
-          <div className="absolute top-2 right-2">
-            <Tips>
-              <span
-                dangerouslySetInnerHTML={{
-                  __html: t("chart.packetLossCalculationWarning"),
-                }}></span>
-            </Tips>
-          </div>
-          <CardContent className="p-2">
-            <div className="flex flex-wrap gap-2 items-center justify-center max-md:grid max-md:grid-cols-2 max-md:max-h-60 max-md:overflow-y-auto max-md:overscroll-contain max-md:p-1 max-md:pr-5">
-              {filteredLineStats.map((stat) => {
-                const visible = isLineVisible(stat);
-                return (
-                  <div
-                    key={stat.key}
-                    className={`h-auto px-3 max-md:px-1 max-md:h-full max-md:items-center py-1.5 flex flex-col leading-snug text-center cursor-pointer rounded-md transition-all outline-2 outline ${
-                      visible ? "" : "outline-transparent opacity-50"
-                    }`}
-                    onClick={() => handleToggleLine(stat.key)}
-                    style={{
-                      outlineColor: visible ? stat.color : undefined,
-                      boxShadow: visible
-                        ? `0 0 8px ${stat.color}`
-                        : undefined,
-                    }}>
-                    <div className="font-semibold text-xs">{stat.name}</div>
-                    <div className="flex text-xs font-normal">
-                      <span>
-                        {stat.value !== null
-                          ? `${stat.value.toFixed(1)} ms | ${stat.loss.toFixed(
-                              1
-                            )}%`
-                          : t("node.notAvailable")}
-                      </span>
-                    </div>
                   </div>
                 );
               })}
@@ -1736,6 +1541,131 @@ const PingOverview = memo(() => {
           )}
         </CardContent>
       </Card>
+
+      {/* 服务器节点筛选 */}
+      {uniqueServerNodes.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm">
+                  {t("pingOverview.serverNodes")}
+                </span>
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 shrink-0 rounded-full cursor-pointer">
+                      <ArrowDownUp className="h-3 w-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start">
+                    {(
+                      [
+                        { key: "weight" as ServerSortKey, dir: "asc" as SortDirection, label: t("pingOverview.sortByWeightAsc") },
+                        { key: "weight" as ServerSortKey, dir: "desc" as SortDirection, label: t("pingOverview.sortByWeightDesc") },
+                        { key: "name" as ServerSortKey, dir: "asc" as SortDirection, label: t("pingOverview.sortByNameAsc") },
+                        { key: "name" as ServerSortKey, dir: "desc" as SortDirection, label: t("pingOverview.sortByNameDesc") },
+                      ] as const
+                    ).map((opt) => (
+                      <DropdownMenuItem
+                        key={`${opt.key}-${opt.dir}`}
+                        className="flex items-center justify-between cursor-pointer"
+                        onSelect={() => handleServerSort(opt.key, opt.dir)}>
+                        <span
+                          className={cn(
+                            serverSort.key === opt.key &&
+                              serverSort.dir === opt.dir &&
+                              "text-primary font-semibold"
+                          )}>
+                          {opt.label}
+                        </span>
+                        {serverSort.key === opt.key &&
+                          serverSort.dir === opt.dir &&
+                          (opt.dir === "asc" ? (
+                            <ArrowUp className="h-4 w-4 ml-2" />
+                          ) : (
+                            <ArrowDown className="h-4 w-4 ml-2" />
+                          ))}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleToggleAllServers}>
+                {allFilteredServersVisible
+                  ? t("pingOverview.deselectAll")
+                  : t("pingOverview.selectAll")}
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-3">
+            {/* 分组筛选按钮 */}
+            {allGroups.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                {allGroups.map((group) => {
+                  const isSelected = selectedGroups.has(group);
+                  return (
+                    <Button
+                      key={group}
+                      variant={isSelected ? "secondary" : "ghost"}
+                      size="sm"
+                      onClick={() => handleToggleGroup(group)}>
+                      {group === ALL_GROUP ? t("group.all") : group}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+            {/* 服务器节点列表 */}
+            <div className="flex flex-wrap gap-2">
+              {filteredServerNodes.map((server) => {
+                const isVisible = visibleServers.has(server.uuid);
+                // 取一条代表性线条用于颜色
+                const repLine = allLines.find(
+                  (l) => l.uuid === server.uuid
+                );
+                const color = repLine
+                  ? lineColors.get(repLine.key)
+                  : undefined;
+                return (
+                  <div
+                    key={server.uuid}
+                    className={`px-3 py-1.5 text-sm max-md:px-2 max-md:text-xs cursor-pointer rounded-md transition-all outline-2 outline ${
+                      isVisible ? "" : "outline-transparent opacity-50"
+                    }`}
+                    onClick={() => handleToggleServer(server.uuid)}
+                    style={{
+                      outlineColor: isVisible ? color : undefined,
+                      boxShadow: isVisible
+                        ? `0 0 6px ${color}`
+                        : undefined,
+                    }}>
+                    {server.name}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* 各伺服器對各監測的最新延遲與丟包率 */}
+      {lineStats.length > 0 && (
+        <Card className="p-2">
+          <PingOverviewTable
+            servers={filteredServerNodes}
+            monitors={uniqueMonitorNodes}
+            stats={lineStats}
+            isVisible={isLineVisible}
+            onToggle={handleToggleLine}
+          />
+        </Card>
+      )}
     </div>
   );
 });
