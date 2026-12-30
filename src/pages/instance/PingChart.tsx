@@ -11,7 +11,6 @@ import {
   Tooltip,
   ResponsiveContainer,
   Brush,
-  ReferenceLine,
 } from "recharts";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +26,7 @@ import {
   insertSeriesGapRows,
 } from "@/utils/RecordHelper";
 import { useAppConfig } from "@/config";
+import { BreakLines } from "@/components/ui/break-lines";
 import { ScrollableTooltip } from "@/components/ui/tooltip";
 import { useTooltipScrollLock } from "@/hooks/useTooltipScrollLock";
 import Tips from "@/components/ui/tips";
@@ -626,16 +626,7 @@ const PingChart = memo(({ node, hours, range }: PingChartProps) => {
                     />
                   }
                 />
-                {connectBreaks &&
-                  breakPoints.map((point, index) => (
-                    <ReferenceLine
-                      key={`break-${index}`}
-                      x={point.x}
-                      stroke={point.color}
-                      strokeWidth={1.5}
-                      strokeOpacity={0.6}
-                    />
-                  ))}
+                {connectBreaks && <BreakLines points={breakPoints} />}
                 {visibleSortedTasks.map((task) => (
                   <Line
                     key={task.id}

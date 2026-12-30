@@ -85,23 +85,29 @@
 
 .node-ping-strip {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   touch-action: pan-y;
 }
 
 .node-ping-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
 
+/* 寬度不足時依空格換行並只留最後一段，例如「TWNIC Quad101」顯示為「Quad101」 */
 .node-ping-name {
+  display: flex;
+  align-items: flex-end;
+  height: 16px;
   overflow: hidden;
   color: var(--secondary-foreground);
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: keep-all;
 }
 
 .node-ping b[data-level] {

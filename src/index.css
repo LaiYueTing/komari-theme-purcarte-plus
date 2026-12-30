@@ -299,6 +299,9 @@ body[data-scroll-locked] {
   align-items: center;
   justify-content: center;
   z-index: 50;
+  /* 模糊要放在這一層：外層有透明度動畫時，內層的 backdrop-filter 取不到後面的畫面 */
+  background-color: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(calc(var(--purcarte-blur) * 2));
   animation: nodeDetailOverlayIn 0.25s ease-out forwards;
 }
 

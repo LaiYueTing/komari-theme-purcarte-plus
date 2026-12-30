@@ -1,2 +1,5 @@
 Earth textures by Solar System Scope (https://www.solarsystemscope.com/textures/)
 Licensed under CC BY 4.0. Resized to 4096x2048 and converted to WebP.
+
+stars-4k.webp: "The Milky Way panorama" by ESO/S. Brunier (https://www.eso.org/public/images/eso0932a/)
+Licensed under CC BY 4.0. Resized to 4096x2048 and converted to WebP.

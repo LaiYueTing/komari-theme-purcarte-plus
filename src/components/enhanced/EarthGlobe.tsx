@@ -13,10 +13,11 @@ import { useAppConfig } from "@/config";
 import { useTheme } from "@/hooks/useTheme";
 import { useLocale } from "@/config/hooks";
 import { COORD_MAP, resolveCountryCode } from "./emojiMap";
+import { importGlobe, localTexture } from "./globeAssets";
 import type { NodeData } from "@/types/node.d";
 
 // globe.gl 透過 React.lazy 延遲載入
-const GlobeComponent = lazy(() => import("./GlobeRenderer"));
+const GlobeComponent = lazy(importGlobe);
 
 interface PointData {
   code: string;
@@ -104,18 +105,6 @@ export function EarthGlobe() {
     earthGlobeLogoShape,
   } = useAppConfig();
   const { appearance } = useTheme();
-  const texture = useCallback(
-    (configured: string, name: "night" | "day") => {
-      const url =
-        configured ||
-        `//upload.wikimedia.org/wikipedia/commons/${name === "night" ? "b/b3" : "0/04"}/Solarsystemscope_texture_8k_earth_${name}map.jpg`;
-      // 手機版將預設的 8K 貼圖換成較小的版本，減少下載量與記憶體
-      return isMobile && url.includes(`texture_8k_earth_${name}map`)
-        ? `/assets/earth/${name}-4k.webp`
-        : url;
-    },
-    [isMobile]
-  );
   const { t } = useLocale();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -151,15 +140,15 @@ export function EarthGlobe() {
     if (isDark) {
       return {
         bg,
-        bgImage: (!isMobile && earthDarkBgImage) || null,
-        globeImage: texture(earthDarkGlobeImage, "night"),
+        bgImage: (!isMobile && localTexture(earthDarkBgImage)) || null,
+        globeImage: localTexture(earthDarkGlobeImage) || "/assets/earth/night-4k.webp",
         atmosphere: themeColor,
       };
     }
     return {
       bg,
-      bgImage: (!isMobile && earthLightBgImage) || null,
-      globeImage: texture(earthLightGlobeImage, "day"),
+      bgImage: (!isMobile && localTexture(earthLightBgImage)) || null,
+      globeImage: localTexture(earthLightGlobeImage) || "/assets/earth/day-4k.webp",
       atmosphere: "#3b82f6",
     };
   }, [
@@ -170,7 +159,6 @@ export function EarthGlobe() {
     earthDarkGlobeImage,
     themeColor,
     isMobile,
-    texture,
   ]);
 
   // 處理節點資料
@@ -199,6 +187,8 @@ export function EarthGlobe() {
     }
   }, []);
 
+  const showGlobe = useCallback(() => setGlobeReady(true), []);
+
   const handleAnimationEnd = useCallback(() => {
     if (isClosing) {
       setModalOpen(false);
@@ -224,22 +214,16 @@ export function EarthGlobe() {
               <span className="counter-label">{t("enhanced.earth.totalServers")}</span>
               <span className="counter-value">{totalCount}</span>
             </div>
+            {!globeReady && (
+              <div className="earth-loading">
+                <i />
+                {t("enhanced.earth.loading")}
+              </div>
+            )}
             <div
               id="earth-render-area"
               className={globeReady ? "ready" : ""}>
-              <Suspense
-                fallback={
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      height: "100%",
-                      color: "var(--gray-11)",
-                    }}>
-                    {t("enhanced.earth.loading")}
-                  </div>
-                }>
+              <Suspense fallback={null}>
                 <GlobeComponent
                   pointsData={formattedData}
                   arcsData={arcsData}
@@ -249,9 +233,7 @@ export function EarthGlobe() {
                   userLng={geo.lng || 104.1954}
                   earthGlobeLogoUrl={earthGlobeLogoUrl}
                   earthGlobeLogoShape={earthGlobeLogoShape}
-                  onReady={() => {
-                    setTimeout(() => setGlobeReady(true), 100);
-                  }}
+                  onReady={showGlobe}
                 />
               </Suspense>
             </div>
