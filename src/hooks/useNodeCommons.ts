@@ -26,7 +26,7 @@ export const useNodeListCommons = (searchTerm: string, advancedSearchState?: Adv
   const { liveData } = useLiveData() as LiveDataContextType;
   const { isOfflineNodesBehind, defaultSelectedGroup, freeTag } = useAppConfig();
   const { rates } = useExchangeRates();
-  const [selectedGroup, setSelectedGroup] = useState(
+  const [chosenGroup, setSelectedGroup] = useState(
     defaultSelectedGroup || ALL_GROUP
   );
   const [sortKey, setSortKey] = useState<SortKey>(null);
@@ -59,6 +59,8 @@ export const useNodeListCommons = (searchTerm: string, advancedSearchState?: Adv
     () => [ALL_GROUP, ...getGroups()],
     [getGroups]
   );
+  // 選取的分組已不存在時改為顯示全部
+  const selectedGroup = groups.includes(chosenGroup) ? chosenGroup : ALL_GROUP;
 
   const filteredNodes = useMemo(() => {
     // 先按分組過濾

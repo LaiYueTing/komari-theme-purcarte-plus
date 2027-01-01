@@ -244,7 +244,8 @@ const PingOverview = memo(() => {
   useEffect(() => {
     if (allGroups.length > 0) {
       setSelectedGroups((prev) => {
-        if (prev.size === 0) return new Set(allGroups);
+        // 原本全選時，新出現的分組也一併選取
+        if (prev.size === 0 || prev.has(ALL_GROUP)) return new Set(allGroups);
         return prev;
       });
     }
@@ -359,8 +360,15 @@ const PingOverview = memo(() => {
   const hasLoadedPingDataRef = useRef(false);
   const [hasLoadedPingData, setHasLoadedPingData] = useState(false);
 
+  // 只有主機增減時才重新取得紀錄，改名稱或排序不影響目前的圖表
+  const nodeUuids = useMemo(
+    () => nodes.map(({ uuid }) => uuid).sort().join(),
+    [nodes]
+  );
+
   const fetchAllPingData = useCallback(async () => {
-    if (!nodes || nodes.length === 0) return;
+    if (!nodeUuids) return;
+    const uuids = nodeUuids.split(",");
     const requestId = ++fetchRequestIdRef.current;
     const requestedRange =
       queryStart && queryEnd ? { start: queryStart, end: queryEnd } : null;
@@ -390,19 +398,19 @@ const PingOverview = memo(() => {
     const map = new Map<string, PingHistoryResponse>();
 
     try {
-      for (let i = 0; i < nodes.length; i += BATCH_SIZE) {
-        const batch = nodes.slice(i, i + BATCH_SIZE);
+      for (let i = 0; i < uuids.length; i += BATCH_SIZE) {
+        const batch = uuids.slice(i, i + BATCH_SIZE);
         const results = await Promise.all(
-          batch.map(async (node) => {
+          batch.map(async (uuid) => {
             try {
               const data = await getPingHistory(
-                node.uuid,
+                uuid,
                 chartHours,
                 requestedRange
               );
-              return { uuid: node.uuid, data };
+              return { uuid, data };
             } catch {
-              return { uuid: node.uuid, data: null };
+              return { uuid, data: null };
             }
           })
         );
@@ -427,7 +435,7 @@ const PingOverview = memo(() => {
       }
     }
   }, [
-    nodes,
+    nodeUuids,
     chartHours,
     queryStart,
     queryEnd,
@@ -436,10 +444,8 @@ const PingOverview = memo(() => {
   ]);
 
   useEffect(() => {
-    if (!nodesLoading && nodes && nodes.length > 0) {
-      fetchAllPingData();
-    }
-  }, [nodesLoading, nodes, fetchAllPingData]);
+    if (!nodesLoading) fetchAllPingData();
+  }, [nodesLoading, fetchAllPingData]);
 
   // 构建合并线条信息
   const allLines = useMemo<CombinedLineInfo[]>(() => {

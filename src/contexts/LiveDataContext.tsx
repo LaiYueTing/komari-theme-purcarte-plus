@@ -34,7 +34,7 @@ export const LiveDataProvider = ({
   enableWebSocket = true,
 }: LiveDataProviderProps) => {
   const [liveData, setLiveData] = useState<RpcNodeStatusMap | null>(null);
-  const { loading } = useNodeData();
+  const { loading, syncNodes } = useNodeData();
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
   useEffect(() => {
@@ -47,8 +47,15 @@ export const LiveDataProvider = ({
     if (initialLoadComplete && enableWebSocket) {
       const wsService = getWsService();
 
+      let knownUuids: string | undefined;
+
       const handleWebSocketData = (data: any) => {
         setLiveData(data as RpcNodeStatusMap);
+
+        // 即時數據的主機有增減時，立即更新節點清單
+        const uuids = Object.keys(data).sort().join();
+        if (knownUuids !== undefined && knownUuids !== uuids) void syncNodes();
+        knownUuids = uuids;
       };
 
       const unsubscribe = wsService.subscribe(handleWebSocketData);
@@ -63,7 +70,7 @@ export const LiveDataProvider = ({
       wsService.disconnect();
       setLiveData(null);
     }
-  }, [initialLoadComplete, enableWebSocket]);
+  }, [initialLoadComplete, enableWebSocket, syncNodes]);
 
   return (
     <LiveDataContext.Provider value={{ liveData }}>
