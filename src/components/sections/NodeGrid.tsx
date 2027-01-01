@@ -384,7 +384,7 @@ export const NodeGrid = ({
             </div>
           );
         })()}
-        {enableCardPing && <NodePing uuid={node.uuid} ping={stats?.ping} isOnline={isOnline} />}
+        {enableCardPing && <NodePing uuid={node.uuid} ping={stats?.ping} isOnline={isOnline} keepOffline />}
       </CardContent>
     </Card>
   );

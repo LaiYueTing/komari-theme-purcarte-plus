@@ -27,6 +27,8 @@ interface NodePingProps {
   uuid: string;
   ping?: Record<string, RpcPingStat>;
   isOnline: boolean;
+  /** 離線且沒有資料時仍列出分組內的線路，避免並排的卡片底部留白 */
+  keepOffline?: boolean;
   className?: string;
 }
 
@@ -241,7 +243,7 @@ const PingGroupSection = ({
 };
 
 /** 卡片底部的線路狀況：數字為目前延遲與近一小時丟包率，長條為每個時段的紀錄 */
-export const NodePing = memo(({ uuid, ping, isOnline, className }: NodePingProps) => {
+export const NodePing = memo(({ uuid, ping, isOnline, keepOffline, className }: NodePingProps) => {
   const { t } = useLocale();
   const { cardPingGroups } = useAppConfig();
   const groups = useMemo(() => parsePingGroups(cardPingGroups), [cardPingGroups]);
@@ -269,6 +271,23 @@ export const NodePing = memo(({ uuid, ping, isOnline, className }: NodePingProps
         loss: lossLevel === "none" ? t("node.notAvailable") : formatLoss(stat.loss),
       };
     });
+  if (lines.length === 0 && keepOffline && !isOnline) {
+    const notAvailable = t("node.notAvailable");
+    const names = new Set(
+      groups.flatMap(({ members }) => members.map(({ name }) => name))
+    );
+    names.forEach((name) =>
+      lines.push({
+        id: name,
+        name,
+        shortName: name,
+        latency: notAvailable,
+        latencyLevel: "none",
+        loss: notAvailable,
+        lossLevel: "none",
+      })
+    );
+  }
   if (lines.length === 0) return null;
 
   const renderLine = (line: PingLine) => (

@@ -197,7 +197,7 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
             </div>
           );
         })()}
-        {enableCardPing && <NodePing uuid={node.uuid} ping={stats?.ping} isOnline={isOnline} className="pt-1" />}
+        {enableCardPing && <NodePing uuid={node.uuid} ping={stats?.ping} isOnline={isOnline} keepOffline className="pt-1" />}
       </CardContent>
     </Card>
   );
